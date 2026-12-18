@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ff">
+<title>Controle da Lili</title>
+<style>
+/* FONTES */
+*{box-sizing:border-box}
+body{background:linear-gradient(#dbf3ff,#f6f4ff 330px);margin:0;color:#40315e;font:750 16px Nunito,system-ui;min-height:100vh}
+main{max-width:540px;padding:14px 16px calc(108px + env(safe-area-inset-bottom));margin:auto}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,p{margin:0}h1,h2{font:800 31px/1.15 Baloo,system-ui;letter-spacing:-.5px}
+h1{color:#6841b8}h2{font-size:21px;margin:10px 0 7px}
+#link{font-size:13px;background:#fff2d6;color:#845113;padding:7px 12px;border-radius:24px}
+#link.ok{background:#d0f6e4;color:#14694e}
+section{background:white;padding:13px;border-radius:23px;margin-top:10px;box-shadow:0 3px 0 #3626770c}
+#state{font-size:14px;color:#7353b1}
+#caption{font:750 21px/1.12 Baloo,system-ui;margin-top:6px;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;border:none;border-radius:15px;min-height:46px;min-width:0;touch-action:manipulation}
+button{font-weight:850;background:#efe9fe;cursor:pointer;padding:10px 8px;box-shadow:0 3px #dccff7;flex:1;line-height:1.15}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled,[inert]{opacity:.48}
+button.hot{background:#7042c4;color:white;box-shadow:0 3px #512f96}
+button.pink{background:#ffe2e8;color:#9a3651;box-shadow:0 3px #fac4cf}
+#choices{display:grid;gap:9px;grid-template-columns:repeat(3,1fr);margin-top:12px}
+#choices button{display:grid;justify-items:center;gap:4px;background:#f8f6fe;box-shadow:0 2px #e7e0f5;font-size:14px}
+#choices b{height:30px;font:800 31px/1.05 Baloo,system-ui;color:#774bcb}
+#choices i{display:block;width:28px;height:28px;border-radius:100%;margin:2px}
+#choices button.sent{outline:2px solid #8662da;background:#f0e6ff}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;font-size:14px}
+input{flex:1;padding:8px;background:#f6f4fc;border:1px solid #dcd4ef;width:100%}
+input[type=range]{accent-color:#7142c8;border:none}
+label{font-size:14px}form{margin-top:10px}
+form button{flex:0 0 72px}
+small{display:block;color:#695c84;margin-top:10px;font-size:13px}
+footer{position:fixed;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:540px;left:50%;transform:translateX(-50%);background:#fffe;box-shadow:0 -3px 20px #48306b13}
+footer button{font-size:15px}
+#leave{background:none;box-shadow:none;display:block;margin:12px auto;color:#65469e}
+[hidden]{display:none!important}
+#notice{font-size:14px;color:#734413;padding:12px 0}
+#cameraArea{margin-top:12px}
+</style>
+<main>
+<header><h1>Controle da Lili</h1><span id="link">Conectando…</span></header>
+<p id="notice" role="status">Deixe a tela da Lili aberta no Mac.</p>
+<div id="panel" hidden>
+<section><div class="row" id="state"><span id="stage"></span><span id="time"></span></div>
+<p id="caption" aria-live="polite"></p>
+<small id="feedback"></small></section>
+<div id="play">
+<h2>Brincadeira</h2>
+<div class="row"><button data-mode="show">Mostra pra mim</button><button data-mode="count">Conta comigo</button></div>
+<section>
+<div class="row"><strong id="prompt">O que apareceu?</strong><button style="flex:none;padding:9px 14px;font-size:14px" id="again">Pedir de novo</button></div>
+<div id="choices"></div>
+<div class="row" id="cameraArea" hidden><button data-act="scan">Olhar agora</button><button id="yes" class="hot" hidden></button></div>
+</section>
+<h2>Falas e gestos</h2>
+<div id="quick"><button data-act="praise">Celebrar</button><button data-act="hint">Dar pista</button><button data-act="ask">Perguntar</button><button data-act="wave">Acenar</button><button data-act="point">Apontar</button><button data-act="calm">Esperar</button></div>
+<form class="row" autocomplete="off"><input maxlength="120" id="text" aria-label="Frase para a Lili" placeholder="Escreva uma fala para a Lili" required><button class="hot">Falar</button></form>
+<small>A frase aparece na TV. Evite nomes e dados pessoais.</small>
+</div>
+<section>
+<div class="row"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100"><button style="flex:none" data-act="mute" id="mute">Silenciar</button></div>
+<small id="camera"></small>
+<button data-act="off" id="off" hidden>Desligar câmera</button>
+</section>
+<button id="leave">Desconectar celular</button>
+<footer><button data-act="repeat">Repetir fala</button><button id="pause" class="hot">Pausar</button><button id="end" class="pink">Encerrar</button></footer>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let key=location.hash.slice(1),resume='',socket,ready=false,retry,deadline,id=0,pendingId,selection='show',state={},ended=false;
+try{if(!key)resume=sessionStorage.getItem('lili')||'';history.replaceState(null,'','/')}catch{}
+function note(text){$('#notice').textContent=text;$('#notice').hidden=!text}
+function offline(reason){
+  ready=false;$('#panel').inert=true;$('#link').className='';$('#link').textContent='Sem conexão';note(reason)
+}
+function connect(){
+  clearTimeout(retry);
+  if(ended)return;
+  if(!key&&!resume){offline('No Mac, clique em Conectar celular e leia o QR Code.');return}
+  const ws=socket=new WebSocket('ws://'+location.host+'/sala');
+  ws.onopen=()=>ws.send(JSON.stringify({type:'join',key,resume}));
+  ws.onclose=e=>{
+    if(socket!==ws)return;
+    clearTimeout(deadline);
+    if(e.code===4001||ended){
+      ended=true;try{sessionStorage.removeItem('lili')}catch{}
+      $('#panel').hidden=true;offline('Conexão encerrada ou código inválido. Leia um novo QR Code na TV.');return
+    }
+    offline('Tentando reconectar. Confira o Wi-Fi e mantenha a Lili aberta no Mac.');
+    retry=setTimeout(connect,1600);
+  };
+  ws.onmessage=e=>{
+    if(socket!==ws)return;
+    const m=JSON.parse(e.data);
+    if(m.type==='ready'){
+      key='';resume=m.resume;
+      try{sessionStorage.setItem('lili',resume)}catch{}
+      return;
+    }
+    if(m.type!=='state')return;
+    ready=true;$('#panel').inert=false;$('#panel').hidden=false;
+    $('#link').className='ok';$('#link').textContent='● Na TV';
+    state=m;
+    if(m.ack===pendingId){clearTimeout(deadline);pendingId=null}
+    note(m.warning||'');
+    draw();
+  };
+}
+function cmd(action,value=''){
+  if(!ready||socket.readyState!==1)return;
+  pendingId=++id;
+  socket.send(JSON.stringify({type:'cmd',action,value:String(value),id}));
+  clearTimeout(deadline);
+  deadline=setTimeout(()=>{offline('TV sem resposta. Tentando reconectar…');socket.close();connect()},4000);
+}
+function draw(){
+  const {mode,phase,title,volume,seconds,camera,guess,busy,feedback}=state;
+  if(mode)selection=mode;
+  const paused=phase==='pause',done=phase==='end',home=phase==='home';
+  $('#stage').textContent=({home:'Tudo pronto',ask:'Esperando a resposta',answer:'Lili respondeu',pause:'Em pausa',end:'Fim da brincadeira'})[phase];
+  $('#time').textContent=home?'':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' / 5:00';
+  $('#caption').textContent=title;
+  $('#feedback').textContent=feedback||'';$('#feedback').hidden=!feedback;
+  $('#play').hidden=paused||done;
+  $('#pause').textContent=paused?'Continuar':home?'Começar':'Pausar';
+  $('#pause').hidden=done;
+  $('#end').textContent=done?'Início':'Encerrar';$('#end').hidden=home;
+  if(document.activeElement!==$('#volume'))$('#volume').value=volume;$('#mute').textContent=volume?'Silenciar':'Ativar som';
+  $('#camera').textContent=camera?'Câmera ligada no Mac':'Câmera desligada. Para ativar, use o Mac.';
+  $('#off').hidden=!camera;
+  $('#cameraArea').hidden=!camera||phase!=='ask';
+  $('[data-act=scan]').disabled=busy;
+  $('#yes').hidden=!guess;$('#yes').textContent='Sim, '+guess;
+  const count=selection==='count';
+  $('#prompt').textContent=count?'Quantas peças?':'O que a criança mostrou?';
+  $('#again').hidden=home;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('hot',b.dataset.mode===selection));
+  const signature=selection+state.answer;
+  if($('#choices').dataset.content===signature)return;
+  $('#choices').dataset.content=signature;
+  $('#choices').replaceChildren();
+  const choices=count?['1','2','3']:['maçã','bola','cachorro','vermelho','azul','amarelo','círculo','quadrado','triângulo'];
+  const images=['🍎','⚽','🐶','','','','●','■','▲'];
+  choices.forEach((key,i)=>{
+    const b=document.createElement('button');
+    const mark=count?key:images[i];
+    b.innerHTML=(mark?'<b>'+mark+'</b>':'<i style="background:'+['#f54c50','#357ee9','#ffca22'][i-3]+'"></i>')+(count?['Uma','Duas','Três'][i]:key[0].toUpperCase()+key.slice(1));
+    b.classList.toggle('sent',key===state.answer);
+    b.onclick=()=>cmd('answer',key);
+    $('#choices').append(b);
+  });
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>cmd('start',b.dataset.mode));
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>cmd(b.dataset.act));
+$('#pause').onclick=()=>state.phase==='home'?cmd('start',selection):cmd(state.phase==='pause'?'resume':'pause');
+$('#end').onclick=()=>cmd(state.phase==='end'?'home':'end');
+$('#again').onclick=()=>cmd('start',selection);
+$('#yes').onclick=()=>cmd('confirm',state.guess);
+$('#volume').onchange=e=>{cmd('volume',e.target.value);e.target.blur()};
+$('form').onsubmit=e=>{
+  e.preventDefault();const t=$('#text').value.trim();
+  if(t&&ready){cmd('say',t);$('#text').value='';$('#text').blur()}
+};
+$('#leave').onclick=()=>{ended=true;socket.send('{"type":"leave"}');socket.close()};
+// Uma segunda leitura pode abrir a mesma aba, mudando apenas o fragmento.
+window.addEventListener('hashchange',()=>{
+  if(location.hash.length>1)location.reload();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)connect()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||ended)return;
+  if(!ready||socket?.readyState!==1)connect();else cmd('sync');
+});
+connect();
+</script></html>

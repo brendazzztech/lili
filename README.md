@@ -1,4 +1,23 @@
-# Lili, a coelha professora
+# Lili na TV com controle pelo celular
+
+[Seguro] **Para brincar agora no Mac**, abra `Abrir Lili na TV.command` com dois cliques no Finder. O servidor local precisa de Node.js, já instalado neste Mac. Deixe o Terminal aberto. Se a sala já estiver em execução, abra [a tela da TV no Mac](http://127.0.0.1:8731/).
+
+1. [Seguro] Use o mesmo Wi-Fi de confiança no Mac e no celular. Espelhe o Mac na TV pelo HDMI ou pelo espelhamento de tela. Confira a saída de áudio. Se aparecer um aviso de rede do macOS para o Node, a conexão do celular depende de permitir conexões de entrada.
+2. [Seguro] Na janela da Lili no Chrome do Mac, clique em **Conectar celular**. Aponte a câmera do celular para o QR Code da TV e abra o link. O código vale por três minutos, é renovado na tela e só serve uma vez. O aparelho não precisa instalar nada.
+3. [Seguro] No celular, toque em **Maçã** e confira a fala “M de maçã!”. Tente **Conta comigo → Três**, **Celebrar**, uma frase sua e **Pausar**. Há volume, botão de mudo e encerramento. Se faltar voz local pt-BR, a TV mantém as legendas.
+4. [Seguro] Ao parear, os controles da TV somem. Mova o mouse para mostrá-los. **Celular conectado** permite trocar o aparelho ou desconectar. Para usar os cartões, ative a câmera no Mac, abra uma brincadeira e escolha **Olhar agora** no celular. Confirme a sugestão ou selecione a resposta certa. O celular não pode ligar a câmera.
+5. [Seguro] **Encerrar** termina a brincadeira e desliga a câmera. O telefone segue pareado para a próxima rodada. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, abra `Fechar Lili.command` ou pressione Control+C no Terminal da sala. Feche a aba da TV. O servidor também termina após duas horas sem comandos.
+
+[Seguro] Se perder o sinal, o celular tenta se reconectar. Ao detectar 45 segundos de desconexão contínua, a TV pausa e desfaz o vínculo. Se o link não abrir, confira se ambos estão na mesma rede sem isolamento entre dispositivos. Se mudar de Wi-Fi, feche e reabra o servidor e gere outro código. O endereço 127.0.0.1 só funciona no próprio Mac.
+
+[Seguro] O canal é HTTP e WebSocket na rede local, sem criptografia de transporte. Use apenas uma rede particular de confiança, evite dados pessoais nas frases e não compartilhe o código. O celular recebe texto da tela, tempo, volume, estado da câmera e sugestão, sem vídeo ou áudio. A chave temporária de reconexão fica na sessão da aba. A página de controle só envia comandos depois do pareamento. O servidor não grava mensagens. O modo sem controle continua disponível no HTML avulso.
+
+[Seguro] Testado com dois contextos de navegador no Mac, usando leitura do QR renderizado e o endereço da interface de rede. Nenhuma validação com o telefone físico, com as crianças ou com a saída HDMI. [Provável] Faça a primeira rodada só com um adulto, sem câmera.
+
+---
+
+## Versão independente e análise inicial
+### Lili, a coelha professora
 
 [Seguro] Este é um protótipo local para avaliar a reação da personagem com um adulto presente. [Seguro] O nome Lili, a arte vetorial, a confirmação manual e o limite de cinco minutos são decisões desta experiência. [Seguro] O original da proposta foi preservado.
 
@@ -69,3 +88,7 @@
 [Seguro] Com recortes digitais centralizados do PDF em vídeo sintético, o Chrome sugeriu círculo vermelho, quadrado azul, triângulo amarelo e quantidades 1, 2 e 3. O cartão vazio levou à recusa nos dois modos. No teste inicial com o recorte vertical deslocado, várias leituras foram recusadas. Em cenários desenhados por código, uma figura cortada também foi recusada. [Seguro] Estes ensaios não medem precisão em câmera física. Não houve teste com impressão, TV, crianças, aparelhos móveis reais, revisão educacional ou publicação.
 
 [Seguro] A implementação editável está no próprio HTML. O primeiro bloco de script contém o reconhecimento e as respostas. O segundo controla a interface, a câmera e a fala. Fontes Baloo 2 e Nunito com licenças SIL OFL incorporadas ao arquivo.
+
+## Repetir o ensaio técnico do controle
+
+[Seguro] O ensaio usa Chrome, dois contextos de navegador e leitura do QR em pixels. Com a rede local ativa, execute a sala de teste em um terminal com `LILI_PORT=8732 node sala.cjs`. Em outro terminal, nesta pasta, rode `npm install --no-save --package-lock=false playwright@1.56.1 pngjs jsqr` e `node testes/controle.cjs`. Finalize a sala de teste com Control+C.

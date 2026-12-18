@@ -1,0 +1,1 @@
+{"name":"lili-sala","version":"0.2.0","private":true,"scripts":{"start":"node sala.cjs"},"dependencies":{"ws":"8.23.3","qrcode-generator":"2.0.4"}}
