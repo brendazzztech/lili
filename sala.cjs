@@ -27,7 +27,9 @@ const tls=tlsHost?{cert:fs.readFileSync(process.env.LILI_TLS_CERT),key:fs.readFi
 const mobileOrigin=tls?'https://'+tlsHost+':'+(port+1):'http://'+ip+':'+port;
 const url='http://'+local+':'+port+'/';
 const secret=()=>randomBytes(24).toString('base64url');
-const pin=String(randomInt(100000,1000000));
+// Permite retomar o mesmo endereço durante uma atualização da sala em uso.
+const pin=/^[1-9]\d{5}$/.test(process.env.LILI_REABRIR_PIN||'')?process.env.LILI_REABRIR_PIN:String(randomInt(100000,1000000));
+delete process.env.LILI_REABRIR_PIN;
 const address='http://'+ip+':'+port+'/'+pin;
 const displayKey=secret();
 const tvPage=tv.replace('<html lang="pt-BR"', '<html lang="pt-BR" data-tv="'+displayKey+'"');
@@ -65,6 +67,10 @@ function serve(bindIP,isLocal,secure=false){
   const origin=(secure?'https://':'http://')+host;
   const server=secure?require('node:https').createServer(tls):http.createServer();
   server.on('request',(req,res)=>{
+    // O navegador da TV pode completar a barra antes de o adulto digitar /código.
+    // Trate apenas caminhos de página, sem mudar comandos, arquivos ou WebSockets.
+    const pageRequest=req.method==='GET'||req.method==='HEAD';
+    const page=pageRequest?(req.url.split('?',1)[0].replace(/^\/+/, '/').replace(/\/+$/, '')||'/'):null;
     if(isLocal && req.headers.host===host && !req.headers.origin && req.method==='POST' &&
        req.url==='/fechar' && req.headers['x-lili']==='fechar'){
       res.writeHead(204);res.end(()=>process.exit(0));return;
@@ -77,7 +83,7 @@ function serve(bindIP,isLocal,secure=false){
         return escuta.request(req,res,paired);
       }
       if(secure){
-        if(req.method==='GET'&&req.url==='/controle')return html(res,mobile,host,false,true);
+        if(page==='/controle')return html(res,mobile,host,false,true);
         res.writeHead(404);res.end();return;
       }
       if(req.url==='/voz' && req.method==='POST' && req.headers.origin===origin){
@@ -99,23 +105,24 @@ function serve(bindIP,isLocal,secure=false){
         fs.createReadStream(file,{start,end}).pipe(res);return;
       }
     }
-    if(req.headers.host===host && req.method==='GET'){
-      if(isLocal && req.url==='/')return html(res,macPage,host,true);
-      if(req.url==='/controle')return html(res,mobile,host,false,isLocal);
-      if(!isLocal && req.url==='/')return html(res,entry,host,false);
-      if(!isLocal && /^\/\d{6}\/?$/.test(req.url)){
+    if(req.headers.host===host && pageRequest){
+      if(isLocal && page==='/')return html(res,macPage,host,true);
+      if(page==='/controle')return html(res,mobile,host,false,isLocal);
+      if(!isLocal && page==='/')return html(res,entry,host,false);
+      if(!isLocal && /^\/\d{6}$/.test(page)){
         const addr=req.socket.remoteAddress, now=Date.now();
         const tries=misses.get(addr)||[];
         const recent=tries.filter(t=>now-t<60000);
         if(recent.length>=10){
           res.writeHead(429,{'Content-Type':'text/plain;charset=utf-8'});res.end('Aguarde um minuto e confira o endereço no Mac.');return;
         }
-        if(req.url==='/'+pin || req.url==='/'+pin+'/'){
+        if(page==='/'+pin){
           misses.delete(addr);return html(res,tvPage,host,false);
         }
         misses.set(addr,[...recent,now]);
         return html(res,entry.replace('Código da sala','Confira o código no Mac'),host,false);
       }
+      if(!isLocal && /^\/[\d.,-]+$/.test(page))return html(res,entry.replace('Código da sala','Confira os seis números do código'),host,false);
     }
     res.writeHead(404);res.end();
   });
