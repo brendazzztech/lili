@@ -8,6 +8,26 @@
 4. [Seguro] Teste **Maçã**, **Conta comigo** e **Dança da estátua**. Se faltar som, confira o volume da TV e do controle. Para reconectar outro aparelho, use OK na TV e **Trocar celular**. [Provável] Para o primeiro ensaio, teste sozinho antes de chamar as crianças.
 5. [Seguro] **Encerrar** termina a brincadeira e mantém o pareamento. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, use `Fechar Lili.command` ou Control+C no Terminal da sala. A sala fecha após duas horas sem comandos.
 
+## A Lili em 3D e o ritmo da voz
+
+[Seguro] A personagem em `lili3d.js` usa Three.js, articulações, pelagem desenhada em 3D e luzes sobre um fundo estático gerado para o projeto. A tela mantém a ilustração original como alternativa quando o aparelho não oferece WebGL.
+
+[Seguro] A TV reproduz os filmes locais em HD a 24 quadros por segundo para não precisar calcular cada fio de pelo durante a dança. No Mac, a coreografia usa o relógio do áudio e o modelo ao vivo. Se a TV não aceitar MP4, o protótipo tenta o MP3 com a animação do navegador. A preferência de redução de movimento desativa o filme e a dança ampla.
+
+- [Seguro] [Dança da estátua](dancas/estatua.mp4) tem três pausas. É uma composição curta da Lili.
+- [Seguro] [Dois passinhos](dancas/passinhos.mp4) alterna passos laterais.
+- [Seguro] [Valsa da nuvem](dancas/balanco.mp4) tem balanço em três tempos.
+
+[Seguro] Com a música parada, use **Ritmo da fala** no celular ou na área do adulto do Mac. O padrão é [Calmo](output/audio/Lili-calmo.mp3). Há também [Bem devagar](output/audio/Lili-lento.mp3) e Natural. A escolha toca uma amostra e fica no navegador da tela, quando o armazenamento está disponível. A voz usa pf_dora em pt-BR. O FFmpeg reduz o andamento preservando o tom. Instale FFmpeg para os três ritmos neurais. As instruções musicais são gravadas em ritmo fixo.
+
+## Clipes escolhidos pelo adulto
+
+[Seguro] Em **Vídeos do YouTube**, selecione o clipe no celular. A Lili pausa. Na TV, confirme com OK ou selecione Cancelar. O link externo pode abrir outra aba ou o app do YouTube. Há possibilidade de anúncios e recomendações. O limite de cinco minutos da Lili não se aplica ao YouTube. Para voltar, feche o vídeo, retorne à aba da Lili e toque em Continuar se a atividade estiver pausada. Se o aparelho fechar a aba, faça o pareamento de novo.
+
+[Seguro] O catálogo inclui [Estátua, da Xuxa](https://www.youtube.com/watch?v=b1dYkXjj-1o), [O Jacaré Foi Passear lá na Lagoa, com Manuela Mellos](https://www.youtube.com/watch?v=QMYf73veDdI), [Sopa, do Palavra Cantada](https://www.youtube.com/watch?v=LwX6FNc0NZE), [O Sabão, do 3 Palavrinhas](https://www.youtube.com/watch?v=r87JrGEC45s) e [Dança do Canguru, da Aline Barros](https://www.youtube.com/watch?v=QlPTga-qpCU). Os clipes ficam no YouTube, sem sincronização com a Lili. Os testes interceptaram a navegação externa antes da reprodução.
+
+[Seguro] Para conferir os novos recursos na sala de ensaio, execute `LILI_3D=1 node testes/tv.cjs` com WebGL e os modelos locais. Para renderizar novamente os filmes com o Chrome instalado, Playwright, FFmpeg e a sala de teste na porta 8732, use `node musicas/renderizar.cjs`. Para refazer apenas uma faixa, acrescente `estatua`, `balanco` ou `passinhos`. O processo grava os arquivos em `dancas`. Não é necessário renderizar para usar o kit.
+
 ## Uma pista pela fala do adulto
 
 [Seguro] A Lili só recebe uma pista após sua confirmação. Ela interpreta palavras da frase e não vê objetos. A opção de voz funciona em rodadas curtas, sem escuta contínua.
@@ -113,9 +133,9 @@
 
 [Seguro] Nesta versão, abra a sala no Mac em http://127.0.0.1:8734/ e leia o novo QR. No celular, escolha **Dançar com a Lili**. No Mac sem controle, use **Músicas**. Os botões de pausa, retomada e volume valem também para a música. Uma resposta ou reação troca a atividade. A câmera continua opcional. A sala anterior na porta 8731 é independente e pode ser encerrada com Control+C no Terminal correspondente.
 
-[Seguro] As três miniaturas instrumentais usam melodias e arranjos criados para o protótipo, com instruções faladas sintetizadas. Não há gravações de terceiros nem canto nas faixas. Em **Dois passinhos**, a Lili se desloca de lado. A **Valsa da nuvem** tem três tempos e balanço. Em **Dança da estátua**, a música para em três compassos e a coelha congela. Se a opção de reduzir movimento estiver ligada, a animação ampla é suprimida. A marcação é específica dessas três faixas. A pasta musicas deve acompanhar o HTML.
+[Seguro] As três miniaturas instrumentais usam melodias e arranjos criados para o protótipo, com instruções faladas sintetizadas. Não há gravações de terceiros nem canto nas faixas. Em **Dois passinhos**, a Lili se desloca de lado. A **Valsa da nuvem** tem três tempos e balanço. Em **Dança da estátua**, a música para em três compassos e a coelha congela. Se a opção de reduzir movimento estiver ligada, a animação ampla é suprimida. A marcação é específica dessas três faixas. Mantenha o HTML junto aos demais arquivos e pastas do kit.
 
-[Seguro] As falas em tempo real usam o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) com [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx), síntese em português e mistura dos timbres pf_dora e af_heart. O navegador da TV ou do Mac pede o áudio a um processo local, sem mandar a frase para um serviço externo. O primeiro pedido carrega o modelo. Em caso de falha, há uma alternativa pela voz do sistema. As instruções dentro dos MP3 são fixas. Use **Ouvir voz** no celular fora da dança ou **Área do adulto** no Mac para comparar as falas. O HTML aberto diretamente usa a voz do sistema.
+[Seguro] As falas em tempo real usam o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) com [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx), síntese em português com o timbre pf_dora. O navegador da TV ou do Mac pede o áudio a um processo local, sem mandar a frase para um serviço externo. O primeiro pedido carrega o modelo. Em caso de falha, há uma alternativa pela voz do sistema. As instruções dentro dos MP3 são fixas. Use **Ouvir voz** no celular fora da dança ou **Área do adulto** no Mac para comparar as falas. O HTML aberto diretamente usa a voz do sistema.
 
 [Seguro] A pasta .voz-local deste Mac contém o ambiente isolado e os pesos. Não estão no ZIP. Para outra instalação com Node e Python 3.12 em um Mac compatível, use Preparar voz neural.command com internet uma vez. O kit contém os MP3 prontos. Para regenerá-los com ffmpeg e o modelo instalados, execute `.voz-local/env/bin/python musicas/guias.py`. Para verificar a dança e a voz neural com a sala de ensaio da porta 8732 em execução, use `node testes/musica.cjs` com as mesmas dependências dos testes do controle.
 

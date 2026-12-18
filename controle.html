@@ -43,8 +43,10 @@ footer button{font-size:15px}
 #songs{display:flex;gap:7px;margin:9px 0 14px}
 #songs button{font-size:14px;min-height:58px;color:#6f388c;background:#f9e1fa;box-shadow:0 3px #ebc1ef}
 #songs button.hot{background:#833eae;color:white}
-#voices{margin-top:10px;font-size:14px}
-#hintBox summary{cursor:pointer;font-size:17px;color:#653795}
+#voices,#pace{margin-top:10px;font-size:14px}
+#pace .row{margin-top:6px}
+#pace button{font-size:14px}
+#clips summary,#hintBox summary{cursor:pointer;font-size:17px;color:#653795}
 #spoken{margin-top:8px}
 #hintBox button{margin-top:9px;padding:10px 13px}
 #confirmHint{width:100%;overflow-wrap:anywhere}
@@ -52,6 +54,10 @@ footer button{font-size:15px}
 #press{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #clip{font-size:13px}
 #proposal{font-size:16px;color:#513680;margin-top:10px}
+#clips small{line-height:1.4}
+#list{display:grid;gap:7px;margin-top:8px}
+#list button{display:flex;text-align:left;justify-content:space-between;align-items:center;padding:10px 14px}
+#list small{margin:4px 0 0}#list b{color:#7847c9}
 </style>
 <main>
 <header><h1>Controle da Lili</h1><span id="link">Conectando…</span></header>
@@ -76,6 +82,10 @@ footer button{font-size:15px}
 </details></section>
 <h2>♫ Dançar com a Lili</h2>
 <div id="songs"><button data-song="passinhos">Dois passinhos</button><button data-song="balanco">Valsa da nuvem</button><button data-song="estatua">Dança da estátua</button></div>
+<section><details id="clips">
+<summary>Vídeos do YouTube</summary>
+<small>Escolha um clipe e confirme com OK na TV. O YouTube abre em outra aba e pode exibir anúncios. A Lili e o limite de cinco minutos ficam em pausa. Volte à aba da Lili para continuar.</small>
+<div id="list"></div></details></section>
 <h2>Brincadeira</h2>
 <div class="row"><button data-mode="show">Mostra pra mim</button><button data-mode="count">Conta comigo</button></div>
 <section id="items">
@@ -90,10 +100,14 @@ footer button{font-size:15px}
 </div>
 <section>
 <div class="row"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100"><button style="flex:none" data-act="mute" id="mute">Silenciar</button></div>
+<div id="pace"><strong>Ritmo da fala</strong>
+<div class="row"><button data-pace="lento">Bem devagar</button><button data-pace="calmo">Calmo</button><button data-pace="normal">Natural</button></div>
+<small>Toque para ouvir. As músicas têm ritmo próprio.</small></div>
 <div class="row" id="voices"><span>Ouvir voz</span><button data-voice="neural">Lili neural</button><button data-voice="system">Sistema</button></div>
 <small id="camera"></small>
 <button data-act="off" id="off" hidden>Desligar câmera</button>
 </section>
+<button id="cancelVideo" hidden>Cancelar vídeo na TV</button>
 <button id="leave">Desconectar celular</button>
 <footer><button data-act="repeat">Repetir fala</button><button id="pause" class="hot">Pausar</button><button id="end" class="pink">Encerrar</button></footer>
 </div>
@@ -236,6 +250,11 @@ function draw(){
   const {mode,phase,title,volume,seconds,camera,guess,busy,feedback}=state;
   selection=mode||'show';
   $('#items').hidden=mode==='dance';
+  $('#pace').hidden=!!state.track||phase==='pause'||phase==='end';
+  document.querySelectorAll('[data-pace]').forEach(b=>{
+    const active=state.ritmo===b.dataset.pace;
+    b.classList.toggle('hot',active);b.setAttribute('aria-pressed',String(active));
+  });
   $('#voices').hidden=(state.direct&&!state.systemVoice)||!state.neural||!!state.track||phase==='pause'||phase==='end';
   document.querySelectorAll('[data-song]').forEach(b=>b.classList.toggle('hot',state.track===b.dataset.song));
   document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('hot',state.voice===b.dataset.voice));
@@ -246,6 +265,7 @@ function draw(){
   $('#caption').textContent=title;
   $('#feedback').textContent=feedback||'';$('#feedback').hidden=!feedback;
   $('#play').hidden=paused||done;
+  $('#cancelVideo').hidden=!state.videoPending;
   if(paused||done)resetHint();
   $('#pause').textContent=paused?'Continuar':home?'Começar':'Pausar';
   $('#pause').hidden=done;
@@ -275,7 +295,18 @@ function draw(){
     $('#choices').append(b);
   });
 }
+const clips=[/* CLIPES */];
+for(const [code,name,artist] of clips){
+  const b=document.createElement('button'),label=document.createElement('span');
+  label.textContent=name;
+  const singer=document.createElement('small');singer.textContent=artist;label.append(singer);
+  const icon=document.createElement('b');icon.textContent='▶';
+  b.dataset.clip=code;b.append(label,icon);$('#list').append(b);
+  b.onclick=()=>{resetHint();cmd('clipe',code)};
+}
+$('#cancelVideo').onclick=()=>cmd('cancelClip');
 document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>cmd('song',b.dataset.song));
+document.querySelectorAll('[data-pace]').forEach(b=>b.onclick=()=>cmd('ritmo',b.dataset.pace));
 document.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>cmd('voice',b.dataset.voice));
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>cmd('start',b.dataset.mode));
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>cmd(b.dataset.act));

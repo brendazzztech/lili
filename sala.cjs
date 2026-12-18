@@ -12,8 +12,17 @@ const local = '127.0.0.1';
 const read = file => fs.readFileSync(__dirname+'/'+file,'utf8');
 const neural=require('./voz.cjs');
 const escuta=require('./escuta.cjs');
-const tv = read('Lili-prototipo.html').replace('<html lang="pt-BR">','<html lang="pt-BR" data-neural="'+(neural.installed?'yes':'no')+'">');
-const mobile = read('controle.html').replace('/* PISTAS */',read('pistas.js')).replace('/* FONTES */',tv.match(/@font-face.*\n@font-face.*/)[0]);
+// Somente links escolhidos pelo adulto. O aplicativo não baixa mídia externa.
+const clipes=[
+  ['b1dYkXjj-1o','Estátua','Xuxa'],
+  ['QMYf73veDdI','O Jacaré Foi Passear lá na Lagoa','Manuela Mellos'],
+  ['LwX6FNc0NZE','Sopa','Palavra Cantada'],
+  ['r87JrGEC45s','O Sabão','3 Palavrinhas'],
+  ['QlPTga-qpCU','Dança do Canguru','Aline Barros']
+];
+const catalogo=page=>page.replace('/* CLIPES */',JSON.stringify(clipes).slice(1,-1));
+const tv = catalogo(read('Lili-prototipo.html')).replaceAll('url("prado.png")','url("/prado.png")').replace('src="node_modules/','src="/node_modules/').replace('src="lili3d.js"','src="/lili3d.js"').replace('<html lang="pt-BR">','<html lang="pt-BR" data-neural="'+(neural.installed?'yes':'no')+'">');
+const mobile = catalogo(read('controle.html')).replace('/* PISTAS */',read('pistas.js')).replace('/* FONTES */',tv.match(/@font-face.*\n@font-face.*/)[0]);
 let preferred='en0';
 try { preferred=execFileSync('/sbin/route',['-n','get','default'],{encoding:'utf8'}).match(/interface: (\w+)/)[1] }catch{}
 const interfaces=os.networkInterfaces();
@@ -42,7 +51,7 @@ function html(res,page,host,localOnly,mic=false){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
     'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
     'Permissions-Policy':'microphone='+(mic?'(self)':'()')+', geolocation=(), camera='+(localOnly?'(self)':'()'),
-    'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; media-src 'self' blob:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' "+wsProtocol+host});
+    'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; font-src data:; media-src 'self' blob:; img-src data: 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' "+wsProtocol+host});
   res.end(page);
 }
 let voiceKey=null;
@@ -86,23 +95,34 @@ function serve(bindIP,isLocal,secure=false){
         if(page==='/controle')return html(res,mobile,host,false,true);
         res.writeHead(404);res.end();return;
       }
+      if(page==='/favicon.ico'){res.writeHead(204);res.end();return}
+      if(page==='/prado.png'){
+        res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, max-age=3600'});
+        return fs.createReadStream(__dirname+'/prado.png').pipe(res);
+      }
+      if(page==='/lili3d.js'||page==='/node_modules/three/build/three.min.js'){
+        res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-cache'});
+        return res.end(read(page.slice(1)));
+      }
       if(req.url==='/voz' && req.method==='POST' && req.headers.origin===origin){
         if(!isLocal && (!voiceKey || req.headers['x-lili-voz']!==voiceKey)){
           res.writeHead(403);res.end();return;
         }
         return neural.request(req,res);
       }
-      if(req.method==='GET' && /^\/musicas\/(passinhos|balanco|estatua)\.mp3$/.test(req.url)){
+      if(pageRequest && /^\/(?:musicas\/(?:passinhos|balanco|estatua)\.mp3|dancas\/(?:passinhos|balanco|estatua)\.mp4)$/.test(req.url)){
         const file=__dirname+req.url;
         if(!fs.existsSync(file)){res.writeHead(404);res.end();return}
         const size=fs.statSync(file).size;
         const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
         const start=range?Number(range[1]):0,end=range?.[2]?Math.min(size-1,Number(range[2])):size-1;
         if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+size});res.end();return}
-        const headers={'Content-Type':'audio/mpeg','Content-Length':end-start+1,'Accept-Ranges':'bytes'};
+        const headers={'Content-Type':file.endsWith('.mp4')?'video/mp4':'audio/mpeg','Content-Length':end-start+1,'Accept-Ranges':'bytes'};
         if(range)headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
         res.writeHead(range?206:200,headers);
-        fs.createReadStream(file,{start,end}).pipe(res);return;
+        if(req.method==='HEAD'){res.end();return}
+        const stream=fs.createReadStream(file,{start,end});
+        res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy());stream.pipe(res);return;
       }
     }
     if(req.headers.host===host && pageRequest){

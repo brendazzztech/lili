@@ -13,6 +13,12 @@ const capture=process.env.LILI_SHOTS;
     const link=new URL(landing.match(/http:\/\/[\d.]+:\d+\/\d{6}/)[0]);
     const tv=await b.newPage({viewport:{width:1280,height:720}});
     const phone=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    // O ensaio valida o endereço do clipe sem enviar requisições ao YouTube.
+    const visits=[];
+    await tv.context().route('https://www.youtube.com/**',route=>{
+      visits.push(route.request().url());
+      return route.fulfill({contentType:'text/html',body:'<title>Clipe simulado</title>'});
+    });
     const errors=[];
     for(const page of [tv,phone]){
       page.setDefaultTimeout(8000);
@@ -34,6 +40,7 @@ const capture=process.env.LILI_SHOTS;
     await tv.waitForSelector('#tvOK');
     await tv.evaluate(()=>document.fonts.ready);
     await shot('start');
+    if(process.env.LILI_3D)await tv.waitForSelector('#friend.modelada #palco3d');
     assert.equal(await tv.locator('#camera').isVisible(),false);
     await tv.keyboard.press('Enter');
     await tv.waitForSelector('#code');
@@ -80,6 +87,16 @@ const capture=process.env.LILI_SHOTS;
       assert.equal(await phone.locator('#spoken').inputValue(),'');
       console.log('Fala sintética → transcrição local → confirmação → contagem OK');
     }
+    if(process.env.LILI_3D){
+      const times=[];
+      for(const pace of ['lento','normal','calmo']){
+        await phone.tap('[data-pace='+pace+']');
+        await tv.waitForFunction(val=>document.getElementById('ritmo').value===val&&source&&ctx.state==='running',pace,{timeout:16000});
+        times.push(await tv.evaluate(()=>source.buffer.duration));
+      }
+      assert.ok(times[0]>times[2]&&times[2]>times[1]);
+      console.log('Durações da mesma fala em lento, natural e calmo',times);
+    }
     await phone.fill('#text','Oi, vamos brincar?');await phone.tap('form button');
     await tv.locator('#speech').getByText('Oi, vamos brincar?').waitFor();
     await tv.waitForFunction(()=>source&&ctx.state==='running',null,{timeout:15000});
@@ -93,6 +110,33 @@ const capture=process.env.LILI_SHOTS;
     await phone.tap('[data-song=estatua]');
     await tv.waitForFunction(()=>track==='estatua'&&player.currentTime>.42&&!player.paused);
     await shot('music');
+    if(process.env.LILI_3D){
+      for(const song of ['passinhos','balanco','estatua']){
+        await phone.tap('[data-song='+song+']');
+        await tv.waitForFunction(s=>track===s&&player.currentTime>.24&&player.videoWidth===1280&&!player.paused,song);
+        assert.equal(await tv.locator('#filme').isVisible(),true);
+      }
+      await phone.tap('#clips summary');
+      assert.equal(await phone.locator('#list button').count(),5);
+      await phone.tap('[data-clip="b1dYkXjj-1o"]');
+      await tv.waitForSelector('#youtube[open]');
+      assert.equal(await tv.evaluate(()=>player.paused),true);
+      assert.deepEqual(visits,[]);
+      await phone.tap('#cancelVideo');
+      await tv.waitForFunction(()=>!document.getElementById('youtube').open);
+      await phone.tap('#pause');await tv.waitForFunction(()=>!player.paused);
+      await phone.tap('[data-clip="LwX6FNc0NZE"]');
+      await tv.waitForSelector('#youtube[open]');
+      assert.deepEqual(visits,[]);
+      const result=tv.waitForEvent('popup');
+      await tv.keyboard.press('Enter');
+      const popup=await result;
+      await popup.waitForLoadState();
+      assert.deepEqual(visits,['https://www.youtube.com/watch?v=LwX6FNc0NZE']);
+      await popup.close();await tv.bringToFront();
+      await phone.tap('#pause');await tv.waitForFunction(()=>!player.paused);
+      console.log('Três filmes em HD, pausa, cancelamento e confirmação de link externo OK');
+    }
     await phone.tap('#pause');await tv.waitForFunction(()=>phase==='pause'&&player.paused);
     await phone.tap('#pause');await tv.waitForFunction(()=>phase==='ask'&&!player.paused);
     console.log('Fala digitada, maçã, contagem, música e pausa OK');

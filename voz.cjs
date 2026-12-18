@@ -40,7 +40,9 @@ function request(req,res){
     let text;
     try{text=JSON.parse(data)}catch{}
     if(typeof text!=='string'||!text.trim()||text.length>190){res.writeHead(400);res.end();return}
-    respond(next);next={text,res};run();
+    const ritmo=req.headers['x-lili-ritmo']||'calmo';
+    if(!['calmo','lento','normal'].includes(ritmo)){res.writeHead(400);res.end();return}
+    respond(next);next={text:{text,ritmo},res};run();
   });
 }
 process.on('exit',()=>child?.kill());

@@ -9,7 +9,7 @@ if curl -fsS --max-time 1 http://127.0.0.1:8734/ 2>/dev/null | grep 'id="pairPho
   open -a 'Google Chrome' http://127.0.0.1:8734/#tv
   exit
 fi
-if [[ ! -d node_modules/ws || ! -d node_modules/qrcode-generator ]]; then
+if [[ ! -d node_modules/ws || ! -d node_modules/qrcode-generator || ! -f node_modules/three/build/three.min.js ]]; then
   npm ci --ignore-scripts --no-audit --no-fund || exit 1
 fi
 exec node sala.cjs --open
