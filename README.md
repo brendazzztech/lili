@@ -1,0 +1,71 @@
+# Lili, a coelha professora
+
+[Seguro] Este é um protótipo local para avaliar a reação da personagem com um adulto presente. [Seguro] O nome Lili, a arte vetorial, a confirmação manual e o limite de cinco minutos são decisões desta experiência. [Seguro] O original da proposta foi preservado.
+
+**[Provável] A decisão mais valiosa agora é descobrir se a criança quer trazer outra coisa para mostrar à coelha quando a primeira resposta faz sentido.** [Seguro] Os testes técnicos deste projeto não mediram isso.
+
+## Como brincar
+
+1. [Seguro] Abra [Lili-prototipo.html](Lili-prototipo.html) no Chrome do notebook. O arquivo contém o código, os desenhos e as fontes. Para usar a TV, duplique a tela por HDMI, confira a saída de som e use o botão de tela cheia.
+2. [Seguro] Use **Área do adulto → Testar voz**. A fala exige uma voz local pt-BR. Se ela faltar, leia o balão. O triângulo no balão repete a fala. O botão de som no topo silencia a Lili.
+3. [Seguro] Para começar sem câmera, escolha **Mostra pra mim → Maçã**. A Lili responde “M de maçã!”. Em **Conta comigo**, escolha uma quantidade para ver os pontos em sequência. O adulto aciona cada resposta.
+4. [Seguro] Para experimentar a câmera, use os [cartões em cores](output/pdf/Cartoes-Lili.pdf). Ative a câmera com o adulto e aceite a permissão do navegador. Ao ativar na tela inicial, o programa entra em **Mostra pra mim**. Use apenas o cartão no primeiro ensaio.
+5. [Seguro] Preencha a área tracejada com o fundo branco. Mantenha a figura inteira, frontal, alinhada e parada. Toque em **Olhar agora**. Confirme a sugestão ou use **Eu respondo**. Em **Conta comigo**, repita com os cartões de uma, duas e três peças. O último cartão, vazio, serve para testar a recusa.
+6. [Seguro] **Pausar** encerra o vídeo e preserva a rodada. Retomar exige ligar a câmera novamente se quiser usá-la. **Encerrar** mostra um resumo das modalidades abertas. É possível parar a qualquer momento.
+
+[Seguro] Se o navegador bloquear a câmera ao abrir o arquivo, verifique a permissão do Chrome no macOS. Como alternativa, na pasta deste projeto, rode `python3 -m http.server 8017 --bind 127.0.0.1` e abra [a cópia local](http://127.0.0.1:8017/Lili-prototipo.html). Encerre o servidor com Control+C. [Seguro] A [documentação de getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) descreve os contextos seguros e a exigência de permissão.
+
+## Crítica do produto
+
+| Ponto | O que muda na prática |
+|---|---|
+| Erro pedagógico no exemplo | [Seguro] O exemplo associa maçã a A. Maçã começa com M. [Provável] Um roteiro curto com uma palavra, uma letra e uma fala revisadas por vez facilita a conferência de cada par. |
+| Atenção dividida | [Suposição] Na TV, a criança pode olhar só para a própria imagem. Compare uma rodada com câmera e uma sem. Observe se ela volta ao objeto quando a Lili faz uma pergunta. |
+| O adulto também precisa brincar | [Provável] Usar o mouse do outro lado da sala pode quebrar o ritmo. Teste o notebook ao alcance do adulto. Se isso atrapalhar, experimente setas e Enter em um controle sem fio antes de construir um segundo aplicativo. |
+| Uma figura vermelha pode representar muitas coisas | [Seguro] O protótipo consegue sugerir cor e geometria, sem inferir que um círculo é uma maçã. [Provável] Perguntar “O que você desenhou?” e dar tempo para o adulto conversar preserva a autoria da criança. |
+| Contar com sentido | [Seguro] A tela atual representa a quantidade com pontos ilustrados. [Provável] O próximo ganho seria numerar cada figura confirmada na própria imagem e sincronizar cada número com a voz. Exige validar posição e ordem, inclusive com a imagem espelhada. |
+| Nove brincadeiras logo no início | [Provável] Vale manter as duas atuais até descobrir se a dificuldade está no enquadramento, no tempo de resposta ou no conteúdo. Depois, “Caça às cores” reutiliza a visão existente e convida a explorar a sala. |
+| Interesse e aprendizagem | [Seguro] Um [estudo de Roseberry, Hirsh-Pasek e Golinkoff](https://pubmed.ncbi.nlm.nih.gov/24112079/) investigou 36 crianças de 24 a 30 meses em interações humanas e vídeos, com uma tarefa de aprender verbos. [Seguro] Esse estudo não comprova eficácia desta personagem. [Provável] Para testar transferência, em outro momento, longe da tela, peça que a criança encontre outra coisa da mesma cor sem mostrar o cartão. |
+
+## Público, privacidade e limites
+
+[Suposição] Faixa inicial proposta para avaliação com educador e família, após o ensaio técnico apenas com adultos, de 3 a 5 anos. [Seguro] O documento cita atividades de berçário e deixa a faixa em aberto. [Seguro] O [guia federal sobre telas, p. 76](https://www.gov.br/secom/pt-br/assuntos/uso-de-telas-por-criancas-e-adolescentes/guia/guia-de-telas_sobre-usos-de-dispositivos-digitais_versaoweb.pdf/%40%40download/file#page=76) orienta evitar telas para bebês até 2 anos, com ressalva para videochamadas familiares, e limitar o uso entre 2 e 5 anos a até uma hora por dia, com acompanhamento. [Seguro] A Lili não é uma videochamada familiar. [Seguro] Cinco minutos são um teto do protótipo, sem indicação clínica de duração.
+
+[Seguro] A câmera começa desligada. A prévia é contínua enquanto estiver ligada. Só o comando de olhar lê pixels do centro. A parte de fora do tracejado ainda aparece na TV. A interface da área do adulto é acessível por toque, sem autenticação. [Provável] Enquadrar só a mesa ou o papel reduz exposição e melhora a leitura. Evite gravar ou espelhar em ambientes públicos.
+
+[Seguro] O código não pede microfone, não cria contas e não armazena fotos, nomes ou histórico em disco. O estado vive na página. Há bloqueio de conexões de dados pela política de conteúdo, fontes incorporadas e seleção exclusiva de sintetizador marcado como local pelo navegador. [Seguro] Isso não controla o sistema operacional, extensões, gravação externa ou permissões lembradas pelo navegador.
+
+[Seguro] O art. 14 da [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), o [Enunciado 1 da ANPD](https://bibliotecadigital.mj.gov.br/bitstream/1/10215/2/Enunciado_ANPD_2023_1.html) e o [ECA Digital, em especial art. 7º](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm) são referências para melhor interesse e proteção por padrão. [Provável] Antes de distribuir, faça revisão jurídica da finalidade, da base legal, dos controles parentais, da transparência e de eventuais terceiros, além de revisão pedagógica das falas. [Seguro] Não houve avaliação de conformidade.
+
+## Stack e sequência de investimento
+
+| Camada | Escolha e motivo |
+|---|---|
+| Agora, execução | [Seguro] HTML, CSS, SVG e JavaScript puro, sem instalação, backend ou modelo baixado. A coelha 2D tem movimentos de aceno, indicação, celebração, contagem e descanso. [Provável] O navegador no notebook reduz a quantidade de plataformas para validar. |
+| Agora, câmera | [Seguro] A API [getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) fornece o vídeo. [Canvas](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData) lê três recortes de 160 × 160 em intervalos programados de 155 ms. A pausa, o fim, a troca de aba com ocultação e o desligamento chamam [stop](https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/stop) nas trilhas do app. |
+| Agora, decisão | [Seguro] O algoritmo compara canais de cor, agrupa pixels vizinhos, mede proporção e preenchimento e compara larguras em três alturas. Exige fundo claro e três resultados iguais. Em contagem exige de uma a três regiões com forma reconhecida. Não há probabilidade calibrada. Três erros iguais também passam, por isso o adulto confirma. |
+| Agora, voz | [Seguro] Web Speech com filtro [localService](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) e pt-BR. [Provável] Se a qualidade ou o tempo variar demais entre dispositivos, use clipes de voz gravados e licenciados com legenda e marcação de tempo para cada palavra. |
+| Se o enquadramento falhar | [Provável] Priorize suporte de câmera e iluminação. Compare o algoritmo atual com [OpenCV.js, contornos e aproximação poligonal](https://docs.opencv.org/4.x/dc/dcf/tutorial_js_contour_features.html), usando o mesmo conjunto de cartões inclinados. Para processamento mais pesado, transfira a análise a um [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) e descarte quadros atrasados. |
+| Se o jogo passar a pedir objetos reais | [Seguro] O [detector MediaPipe para web](https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector/web_js) exemplifica um repertório de 80 classes COCO e chamadas síncronas. [Provável] Avalie um modelo local empacotado com o aplicativo, limitado a poucas classes. Meça separadamente brinquedos, fotos e desenhos. O desempenho em fotos não permite prometer identificação de desenho livre. |
+| Se o piloto justificar produto | [Provável] Migrar para TypeScript com Vite, separar a lógica de sessão da câmera e versionar o catálogo de falas com revisão. Conservar SVG enquanto os gestos forem legíveis. Adiar avatar 3D, reconhecimento de fala, modelo generativo, servidor e aplicativos de TV até haver uma necessidade demonstrada. |
+
+## Experimento de sala
+
+**[Provável] Primeiro valide a montagem com adultos.** [Provável] Use os seis cartões em luz difusa e em contraluz, três vezes cada, para 36 tentativas. Use Mostra pra mim nos três primeiros, Conta comigo nos dois grupos e qualquer modalidade no vazio. Marque em papel, sem imagens ou nomes, a primeira sugestão, se houve recusa, correção, tempo aproximado até a resposta e dificuldade de enquadramento. Repita à distância real do sofá. [Provável] Se o cartão ficar pequeno, leve-o à câmera ou use um suporte sobre a mesa.
+
+| Métrica | Como interpretar |
+|---|---|
+| Sugestões erradas / sugestões emitidas | [Provável] Relate o total e separe cor, forma e contagem. Se não houver sugestão, marque o índice como indefinido. |
+| Recusas em cartões válidos / tentativas válidas | [Provável] Mostra quanto trabalho sobra para o adulto. Recusar todos os cartões evitaria palpites errados e tornaria o recurso inútil. |
+| Sugestões em cartão vazio | [Provável] Investigue cada ocorrência antes de aumentar o repertório. |
+| Tempo até a fala | [Provável] Separe espera do algoritmo, tempo de confirmação e início do áudio. A duração programada das amostras não mede a demora percebida. |
+
+**[Suposição] Depois da revisão, em família**, experimente primeiro a condução manual e depois os cartões, alternando a ordem numa segunda ocasião. Observe se a criança traz outro objeto espontaneamente, aponta ou conversa com o adulto e se o adulto precisa interromper a conversa para operar. Pare ao primeiro sinal de desinteresse. [Provável] Se a interação manual já funcionar e a câmera criar atrito, mantenha o modo manual como padrão. Se nenhum modo convidar a uma segunda rodada, mude a fala e o tempo de espera antes de comprar tecnologia.
+
+## Evidência desta entrega
+
+[Seguro] Inspeção em navegador automatizado nas dimensões de notebook e celular. Fluxos exercitados incluem resposta manual, correção, autorização de câmera indisponível, pausa, retomada e saída automática com relógio adiantado. A trilha sintética terminou após pausa, desligamento e limite da sessão. [Seguro] No Chrome do Mac, a voz Luciana foi identificada como local e a síntese da saudação emitiu eventos de início e fim. A qualidade sonora e a saída na TV não foram avaliadas.
+
+[Seguro] Com recortes digitais centralizados do PDF em vídeo sintético, o Chrome sugeriu círculo vermelho, quadrado azul, triângulo amarelo e quantidades 1, 2 e 3. O cartão vazio levou à recusa nos dois modos. No teste inicial com o recorte vertical deslocado, várias leituras foram recusadas. Em cenários desenhados por código, uma figura cortada também foi recusada. [Seguro] Estes ensaios não medem precisão em câmera física. Não houve teste com impressão, TV, crianças, aparelhos móveis reais, revisão educacional ou publicação.
+
+[Seguro] A implementação editável está no próprio HTML. O primeiro bloco de script contém o reconhecimento e as respostas. O segundo controla a interface, a câmera e a fala. Fontes Baloo 2 e Nunito com licenças SIL OFL incorporadas ao arquivo.
