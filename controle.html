@@ -44,15 +44,36 @@ footer button{font-size:15px}
 #songs button{font-size:14px;min-height:58px;color:#6f388c;background:#f9e1fa;box-shadow:0 3px #ebc1ef}
 #songs button.hot{background:#833eae;color:white}
 #voices{margin-top:10px;font-size:14px}
+#hintBox summary{cursor:pointer;font-size:17px;color:#653795}
+#spoken{margin-top:8px}
+#hintBox button{margin-top:9px;padding:10px 13px}
+#confirmHint{width:100%;overflow-wrap:anywhere}
+#hintBox small{line-height:1.4}
+#press{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#clip{font-size:13px}
+#proposal{font-size:16px;color:#513680;margin-top:10px}
 </style>
 <main>
 <header><h1>Controle da Lili</h1><span id="link">Conectando…</span></header>
-<p id="notice" role="status">Deixe a tela da Lili aberta no Mac.</p>
+<p id="notice" role="status">Mantenha a tela da Lili aberta.</p>
 <div id="panel" hidden>
 <section><div class="row" id="state"><span id="stage"></span><span id="time"></span></div>
 <p id="caption" aria-live="polite"></p>
 <small id="feedback"></small></section>
 <div id="play">
+<section id="hints"><details id="hintBox">
+<summary>Dar uma pista por voz</summary>
+<small id="how">Toque no campo e use o microfone do teclado. Diga, por exemplo, “Que bola azul bonita!”. O ditado usa o serviço do seu celular.</small>
+<input id="spoken" spellcheck="false" autocapitalize="sentences" autocomplete="off" maxlength="180" placeholder="O que você disse à criança?" aria-label="Frase do adulto">
+<div class="row"><button id="press" class="hot" hidden>Segurar para falar</button><button id="clearHint">Limpar</button></div>
+<p id="proposal" role="status"></p>
+<button class="hot" id="confirmHint" hidden></button>
+<details id="upload" hidden><summary>Gravar ou escolher áudio curto</summary>
+<small>Se o Android oferecer o Gravador, use uma fala curta do adulto. Evite nomes. O gravador pode manter uma cópia. <span id="channel">O áudio passa pela rede local sem criptografia até o Mac.</span> A Lili recebe o arquivo inteiro, analisa até 8 segundos e não salva o áudio. Limite de 2 MB.</small>
+<input id="clip" type="file" accept="audio/*" capture="user" aria-label="Áudio curto do adulto">
+</details>
+<small>Só a resposta confirmada aparece na TV. Evite nomes ou dados pessoais. Se preferir, digite.</small>
+</details></section>
 <h2>♫ Dançar com a Lili</h2>
 <div id="songs"><button data-song="passinhos">Dois passinhos</button><button data-song="balanco">Valsa da nuvem</button><button data-song="estatua">Dança da estátua</button></div>
 <h2>Brincadeira</h2>
@@ -80,16 +101,98 @@ footer button{font-size:15px}
 <script>
 const $=s=>document.querySelector(s);
 let key=location.hash.slice(1),resume='',socket,ready=false,retry,deadline,id=0,pendingId,selection='show',state={},ended=false;
-try{if(!key)resume=sessionStorage.getItem('lili')||'';history.replaceState(null,'','/')}catch{}
+try{if(!key)resume=sessionStorage.getItem('lili')||'';history.replaceState(null,'','/controle')}catch{}
+/* PISTAS */
+let recording=null,held=false,version=0,request=null,cutoff,limit;
+const field=$('#spoken'),confirmHint=$('#confirmHint'),proposal=$('#proposal');
+function stopMic(){
+  held=false;clearTimeout(limit);$('#press').textContent='Segurar para falar';
+  if(recording){
+    if(recording.state!=='inactive')recording.stop();
+    recording.stream.getTracks().forEach(t=>t.stop());
+    recording=null;
+  }
+}
+function resetHint(){
+  version++;clearTimeout(cutoff);request?.abort();request=null;
+  stopMic();field.value='';$('#clip').value='';confirmHint.hidden=true;proposal.textContent='';
+}
+function preview(){
+  const guess=interpretarPista(field.value);
+  confirmHint.hidden=!!guess.erro;
+  proposal.textContent=!field.value?'':guess.erro||(guess.acao==='say'?'Lili vai dizer “'+guess.valor+'”':'Sugestão para a Lili');
+  if(!guess.erro)confirmHint.textContent='Confirmar • '+guess.rotulo;
+  clearTimeout(cutoff);cutoff=setTimeout(resetHint,60000);
+}
+confirmHint.onclick=()=>{
+  const guess=interpretarPista(field.value);
+  if(!ready||guess.erro)return;
+  cmd(guess.acao,guess.valor);resetHint();$('#hintBox').open=false;
+};
+field.oninput=()=>{version++;stopMic();request?.abort();preview()};
+$('#clearHint').onclick=resetHint;
+$('#hintBox').ontoggle=()=>{if(!$('#hintBox').open)resetHint()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetHint()});
+window.addEventListener('pagehide',resetHint);
+async function analyze(blob){
+  if(!blob||!ready)return;
+  resetHint();const id=version;
+  if(blob.size>2097152||!blob.type.startsWith('audio/')){
+    proposal.textContent='Escolha um áudio de até 2 MB.';return;
+  }
+  proposal.textContent='Transcrevendo no Mac…';
+  request=new AbortController();
+  try{
+    const res=await fetch('/ouvir',{method:'POST',headers:{'X-Lili-Controle':resume,'Content-Type':blob.type},body:blob,signal:request.signal});
+    if(!res.ok)throw Error();
+    const transcript=await res.text();
+    if(version!==id)return;
+    if(!transcript.trim())throw Error();
+    field.value=transcript;preview();
+  }catch{
+    if(version===id)proposal.textContent='Não entendi. Tente de novo ou use o ditado do teclado.';
+  }
+}
+$('#clip').onchange=e=>analyze(e.target.files[0]);
+const press=$('#press');
+press.oncontextmenu=e=>e.preventDefault();
+press.onpointerdown=async e=>{
+  if(!ready||held)return;
+  resetHint();const id=version;
+  press.setPointerCapture(e.pointerId);held=true;press.textContent='Ativando…';
+  let mic;
+  try{
+    mic=await navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:true,noiseSuppression:true}});
+    if(id!==version||!held||document.hidden){
+      mic.getTracks().forEach(t=>t.stop());return;
+    }
+    const recorder=recording=new MediaRecorder(mic);
+    const parts=[];
+    recorder.ondataavailable=event=>parts.push(event.data);
+    recorder.onstop=()=>{
+      mic.getTracks().forEach(t=>t.stop());
+      if(version===id)analyze(new Blob(parts,{type:recorder.mimeType||parts[0]?.type}));
+    };
+    recorder.start();press.textContent='Ouvindo • solte para enviar';
+    limit=setTimeout(stopMic,8000);
+  }catch{
+    mic?.getTracks().forEach(t=>t.stop());
+    if(version===id){stopMic();proposal.textContent='Microfone indisponível. Tente o ditado do teclado.'}
+  }
+};
+press.onpointerup=stopMic;
+press.onpointercancel=resetHint;
+press.onlostpointercapture=()=>{if(held)resetHint()};
+
 function note(text){$('#notice').textContent=text;$('#notice').hidden=!text}
 function offline(reason){
-  ready=false;$('#panel').inert=true;$('#link').className='';$('#link').textContent='Sem conexão';note(reason)
+  resetHint();ready=false;$('#panel').inert=true;$('#link').className='';$('#link').textContent='Sem conexão';note(reason)
 }
 function connect(){
   clearTimeout(retry);
   if(ended)return;
-  if(!key&&!resume){offline('No Mac, clique em Conectar celular e leia o QR Code.');return}
-  const ws=socket=new WebSocket('ws://'+location.host+'/sala');
+  if(!key&&!resume){offline('Leia o QR Code que aparece na tela da Lili.');return}
+  const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/controle-ws');
   ws.onopen=()=>ws.send(JSON.stringify({type:'join',key,resume}));
   ws.onclose=e=>{
     if(socket!==ws)return;
@@ -98,7 +201,7 @@ function connect(){
       ended=true;try{sessionStorage.removeItem('lili')}catch{}
       $('#panel').hidden=true;offline('Conexão encerrada ou código inválido. Leia um novo QR Code na TV.');return
     }
-    offline('Tentando reconectar. Confira o Wi-Fi e mantenha a Lili aberta no Mac.');
+    offline('Tentando reconectar. Confira o Wi-Fi e mantenha a Lili aberta na TV.');
     retry=setTimeout(connect,1600);
   };
   ws.onmessage=e=>{
@@ -106,6 +209,10 @@ function connect(){
     const m=JSON.parse(e.data);
     if(m.type==='ready'){
       key='';resume=m.resume;
+      $('#upload').hidden=!m.stt;
+      if(window.isSecureContext)$('#channel').textContent='O áudio será transcrito no Mac.';
+      $('#press').hidden=!(m.stt&&window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+      if(!$('#press').hidden)$('#how').textContent='Segure e fale por até 8 segundos. Solte para transcrever no Mac. Na primeira vez, autorize o microfone.';
       try{sessionStorage.setItem('lili',resume)}catch{}
       return;
     }
@@ -129,7 +236,7 @@ function draw(){
   const {mode,phase,title,volume,seconds,camera,guess,busy,feedback}=state;
   selection=mode||'show';
   $('#items').hidden=mode==='dance';
-  $('#voices').hidden=!state.neural||!!state.track||phase==='pause'||phase==='end';
+  $('#voices').hidden=(state.direct&&!state.systemVoice)||!state.neural||!!state.track||phase==='pause'||phase==='end';
   document.querySelectorAll('[data-song]').forEach(b=>b.classList.toggle('hot',state.track===b.dataset.song));
   document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('hot',state.voice===b.dataset.voice));
   $('[data-act=repeat]').textContent=state.track&&phase!=='pause'?'Reiniciar':'Repetir fala';
@@ -139,11 +246,12 @@ function draw(){
   $('#caption').textContent=title;
   $('#feedback').textContent=feedback||'';$('#feedback').hidden=!feedback;
   $('#play').hidden=paused||done;
+  if(paused||done)resetHint();
   $('#pause').textContent=paused?'Continuar':home?'Começar':'Pausar';
   $('#pause').hidden=done;
   $('#end').textContent=done?'Início':'Encerrar';$('#end').hidden=home;
   if(document.activeElement!==$('#volume'))$('#volume').value=volume;$('#mute').textContent=volume?'Silenciar':'Ativar som';
-  $('#camera').textContent=camera?'Câmera ligada no Mac':'Câmera desligada. Para ativar, use o Mac.';
+  $('#camera').textContent=state.direct?'Modo TV • O adulto responde pelo celular.':camera?'Câmera ligada no Mac':'Câmera desligada. Para ativar, use o Mac.';
   $('#off').hidden=!camera;
   $('#cameraArea').hidden=!camera||phase!=='ask';
   $('[data-act=scan]').disabled=busy;

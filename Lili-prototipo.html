@@ -191,6 +191,30 @@ summary{cursor:pointer}
 .dancing #game:has(#mirror:not([hidden])) #dance{font-size:.78em;padding:0}
 .dancing #game:has(#mirror:not([hidden])) #meter{display:none}
 @media(prefers-reduced-motion:reduce){.dancing .body,.dancing .head,.dancing #leftArm,.dancing #rightArm{transform:none!important}}
+/* TV sem espelhamento. Apenas o controle físico é necessário para iniciar. */
+html[data-tv] #world{min-height:100vh}
+html[data-tv] #world header,html[data-tv] #world footer,html[data-tv] #listen,
+html[data-tv] #home,html[data-tv] #actions,html[data-tv] #manual,html[data-tv] #extra,
+html[data-tv] #status,html[data-tv] #mirror,html[data-tv] .cam{display:none!important}
+#tvStart{display:none}
+html[data-tv] body:not(.linked) #tvStart{display:block;background:white;border-radius:2em;box-shadow:0 .4em #8a82a42b;padding:2em 1.4em}
+html[data-tv] body:not(.linked) .bubble,html[data-tv] body:not(.linked) #game{display:none}
+html[data-tv] .linked #world:not(.dancing) #game.empty{display:none}
+html[data-tv] .linked #result{font-size:1.35em;margin:0}
+html[data-tv] .linked #panel{font-size:2.3vh}
+html[data-tv] #pairing{text-align:center;font-size:min(2.65vh,2vw);width:60vw;max-width:880px;padding:1.25em 2em;max-height:90vh}
+html[data-tv] #code{width:46vh;max-width:80%;height:auto}
+html[data-tv] #pairing small{font-size:.85em}
+#tvStart h2{font-size:2.6em;color:#6134b3}
+#tvStart p{font-size:1.22em;margin:.65em 0 1.35em}
+#tvOK{font-size:1.3em;outline:5px solid #ffc332;outline-offset:5px;padding:.9em 1.45em}
+html[data-tv] button:focus{outline:5px solid #ffc332;outline-offset:4px}
+html[data-tv] #world{padding:3vh 0}
+html[data-tv] #world.play main{width:85vw;max-width:142vh}
+html[data-tv] dialog:not([open]){display:none}
+html[data-tv] dialog[open]{position:fixed;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);z-index:10;background:white}
+html[data-tv] #world #flight{display:none}
+@media(max-width:850px){#tvAddress{font-size:.8em}}
 </style>
 </head>
 <body>
@@ -329,6 +353,9 @@ summary{cursor:pointer}
 
 </div>
 <section id="panel">
+<div id="tvStart"><h2>Oi, eu sou a Lili!</h2>
+<p>Pressione OK no controle da TV para ativar o som e conectar seu celular.</p>
+<button id="tvOK" class="primary">OK · Conectar celular</button></div>
 <div class="bubble">
 <div aria-live="polite" id="speech"><h1>Oi, eu sou a <b>Lili!</b></h1><p>Do que vamos brincar hoje?</p></div>
 <button class="round" id="listen" data-icon="play" aria-label="Ouvir a Lili"></button>
@@ -465,6 +492,18 @@ for(let i=0;i<62;i++){
   const x=(i*317+Math.sin(i*31)*64+100)%1440,y=715+(i*83+Math.abs(Math.sin(i)*62))%180;
   $('#field').insertAdjacentHTML('beforeend','<use href="#'+(i%3?'tuft':'daisy')+'" color="'+(i%4?'#fff':'#ffb0b4')+'" transform="translate('+x+' '+y+') scale('+(i%3?.3+.14*(i%4):.22+.08*(i%4))+')"/>');
 }
+const directTV=!!document.documentElement.dataset.tv;
+let tvVoiceKey='';
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...nodes){
+  this.textContent='';this.append(...nodes);
+};
+if(!Object.hasOwn)Object.hasOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+document.querySelectorAll('dialog').forEach(el=>{
+  if(el.showModal)return;
+  Object.defineProperty(el,'open',{get(){return this.hasAttribute('open')}});
+  el.showModal=function(){this.setAttribute('open','');this.querySelector('button').focus()};
+  el.close=function(){if(this.open){this.removeAttribute('open');this.dispatchEvent(new Event('close'))}};
+});
 const world=$('#world'),dialog=$('#settings'),video=$('video'),synth=window.speechSynthesis;
 let mode='',phase='home',previous='',answer='',guess='',message='',visited=new Set(),seconds=0,stamp=0;
 let voiceWait;
@@ -479,9 +518,9 @@ function notify(msg){
 const neuralAvailable=document.documentElement.dataset.neural==='yes';
 let audioController,source,ctx,master,voiceID=0;
 function enableAudio(){
-  if(!neuralAvailable)return;
+  if(!neuralAvailable||!(window.AudioContext||window.webkitAudioContext))return;
   if(!ctx){
-    ctx=new AudioContext();master=ctx.createGain();master.connect(ctx.destination);
+    ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
     master.gain.value=Number($('#volume').value)/100;
   }
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
@@ -493,13 +532,17 @@ $('#voiceChoice').disabled=!neuralAvailable;
 $('#voiceChoice').value=neuralAvailable?'neural':'system';
 $('#voiceChoice').onchange=()=>{stopSpeech();voiceLabel()};
 async function neuralSpeak(text,id){
-  const request=audioController=new AbortController();
+  const request=audioController=window.AbortController?new AbortController():{abort(){}};
   const limit=setTimeout(()=>request.abort(),11000);
   try{
     enableAudio();
-    const res=await fetch('/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(text),signal:request.signal});
+    const headers={'Content-Type':'application/json'};
+    if(directTV)headers['X-Lili-Voz']=tvVoiceKey;
+    const res=await fetch('/voz',{method:'POST',headers,body:JSON.stringify(text),signal:request.signal});
     if(!res.ok)throw Error();
-    const buffer=await ctx.decodeAudioData(await res.arrayBuffer());
+    const audioData=await res.arrayBuffer();
+    if(id!==voiceID)return;
+    const buffer=await new Promise((resolve,reject)=>ctx.decodeAudioData(audioData,resolve,reject));
     if(id!==voiceID)return;
     if(ctx.state!=='running')throw Error();
     source=ctx.createBufferSource();source.buffer=buffer;source.connect(master);
@@ -514,13 +557,13 @@ async function neuralSpeak(text,id){
 }
 
 function localVoice(){
-  const available=synth?.getVoices().filter(v=>v.localService && /^pt[-_]BR$/i.test(v.lang))||[];
+  const available=(synth&&synth.getVoices?synth.getVoices():[]).filter(v=>v.localService && /^pt[-_]BR$/i.test(v.lang))||[];
   return available.find(v=>v.name.includes('Luciana'))||available[0];
 }
 function stopSpeech(){
-  voiceID++;audioController?.abort();audioController=null;
+  voiceID++;if(audioController)audioController.abort();audioController=null;
   if(source){source.stop();source=null}
-  clearTimeout(voiceWait);utterance=null;synth?.cancel();world.classList.remove('talk');
+  clearTimeout(voiceWait);utterance=null;if(synth&&synth.cancel)synth.cancel();world.classList.remove('talk');
 }
 function speak(text=words(),explicit=false,retries=10,systemOnly=false){
   stopSpeech();
@@ -558,8 +601,8 @@ $('#volume').oninput=e=>volume(+e.target.value);
 $('#mute').onclick=()=>volume(+$('#volume').value?0:lastVolume);
 $('#listen').onclick=()=>speak(words(),true);
 $('#sample').onclick=()=>{voiceLabel();speak('Oi, eu sou a Lili! Vamos brincar?',true)};
-function voiceLabel(){$('#voice').textContent=neuralOn()?'Kokoro · pt-BR':localVoice()?.name||'Sem voz local pt-BR. Leia as legendas.'}
-synth?.addEventListener('voiceschanged',voiceLabel);
+function voiceLabel(){$('#voice').textContent=neuralOn()?'Kokoro · pt-BR':(localVoice()||{}).name||'Sem voz local pt-BR. Leia as legendas.'}
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',voiceLabel);
 $('#expand').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{notify('Tela cheia indisponível neste navegador.')}
@@ -613,6 +656,7 @@ function render(read=true){
   $('#result').hidden=phase!=='answer';
   $('#status').hidden=false;
   let status='';
+  $('#game').classList.toggle('empty',phase!=='answer');
   if(phase==='ask'&&mode==='dance'){danceScreen();return}
   if(phase==='finale'){
     world.classList.add('win');
@@ -666,7 +710,7 @@ function start(next,read=true){
 function accept(key){if(phase!=='ask')return;invalidate();answer=key;phase='answer';render()}
 function invalidate(){generation++;pending=false;busy=false;guess='';message=''}
 function release(){
-  invalidate();stream?.getTracks().forEach(track=>track.stop());
+  invalidate();if(stream)stream.getTracks().forEach(track=>track.stop());
   video.srcObject=null;stream=null;
 }
 $('#back').onclick=()=>$('#correct').close();
@@ -708,6 +752,7 @@ document.addEventListener('keydown',e=>{
 });
 // Não há captura até a autorização explícita. Uma permissão tardia não reabre a câmera.
 function camera(){
+  if(directTV)return;
   dialog.close();
   if(stream||pending){release();render(false);return}
   $('#permission').showModal();
@@ -739,9 +784,9 @@ function fit(){
   $('#target').style.width=$('#target').style.height=side+'px';
 }
 video.onloadedmetadata=fit;
-new ResizeObserver(fit).observe(video);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(video);
 async function scan(){
-  if(!stream||busy||phase!=='ask')return;
+  if(directTV||!stream||busy||phase!=='ask')return;
   invalidate();busy=true;const request=generation;
   render(false);
   const canvas=document.createElement('canvas'),n=160;
@@ -843,14 +888,14 @@ function playSong(name){
   if(!active())stamp=performance.now();
   mode='dance';phase='ask';answer='';visited.add(mode);track=name;
   player.volume=Number($('#volume').value)/100;
-  player.src='musicas/'+name+'.mp3';
+  player.src=(directTV?'/':'')+'musicas/'+name+'.mp3';
   render(false);resumeSong();
 }
 function resumeSong(){
   const name=track;
   player.play().catch(e=>{
     if(e.name!=='AbortError'&&track===name){
-      start('show',false);notify('Abra a sala no Mac e toque em Músicas para ativar o áudio.');
+      start('show',false);notify(directTV?'O navegador da TV bloqueou o áudio. Pressione OK e tente de novo.':'Abra a sala no Mac e toque em Músicas para ativar o áudio.');
     }
   });
 }
@@ -883,15 +928,16 @@ document.addEventListener('pointerdown',showControls);
 const roomMode=location.protocol==='http:' && location.hostname==='127.0.0.1';
 pairButton.hidden=!roomMode;
 function publish(ack=0,warning=''){
-  if(!paired||remote?.readyState!==1)return;
-  const snapshot=JSON.stringify({type:'state',mode,phase,track,neural:neuralAvailable,voice:$('#voiceChoice').value,answer:phase==='answer'?answer:'',
+  if(!paired||!remote||remote.readyState!==1)return;
+  const snapshot=JSON.stringify({type:'state',direct:directTV,systemVoice:!!localVoice(),mode,phase,track,neural:neuralAvailable,voice:$('#voiceChoice').value,answer:phase==='answer'?answer:'',
     title:words(),seconds:Math.floor(seconds),camera:!!stream,volume:+$('#volume').value,
     guess,busy,feedback:busy?'Olhando…':message,
-    warning:warning||(document.hidden?'Volte à janela da Lili no Mac.':!neuralOn()&&!localVoice()?'Sem voz local pt-BR. Confira o áudio no Mac.':'')});
+    warning:warning||(document.hidden?'Volte à janela da Lili.':!neuralOn()&&!localVoice()?'Sem voz local pt-BR. Confira o áudio no Mac.':'')});
   if(ack||sent!==snapshot)remote.send(JSON.stringify({...JSON.parse(snapshot),ack}));
   sent=snapshot;
 }
 function resetLink(){
+  tvVoiceKey='';
   clearTimeout(awayTimer);paired=false;away=false;sent='';expiry=null;
   document.body.classList.remove('linked','controls');
   pairButton.textContent='Conectar celular';
@@ -899,8 +945,8 @@ function resetLink(){
 }
 function disconnect(){
   const old=remote;remote=null;
-  if(old?.readyState===1)old.send('{"type":"stop"}');
-  old?.close();resetLink();pairing.close();
+  if(old&&old.readyState===1)old.send('{"type":"stop"}');
+  if(old)old.close();resetLink();pairing.close();
 }
 function openPair(){
   if(!pairing.open)pairing.showModal();
@@ -909,7 +955,8 @@ function openPair(){
   $('#pairTitle').textContent=paired?'Controle do celular':'Conectar celular';
   $('#pairText').textContent=paired?'Você pode desconectar o controle ou trocar de celular.':'Preparando o QR Code…';
   if(paired){$('#renew').hidden=false;$('#renew').textContent='Trocar celular';return}
-  const ws=remote=new WebSocket('ws://'+location.host+'/sala');
+  const ws=remote=new WebSocket('ws://'+location.host+(directTV?'/tela':'/sala'));
+  if(directTV)ws.onopen=()=>ws.send(JSON.stringify({type:'display',key:document.documentElement.dataset.tv}));
   ws.onmessage=e=>{
     if(ws!==remote)return;
     const m=JSON.parse(e.data);
@@ -922,43 +969,73 @@ function openPair(){
       $('#unpair').hidden=true;$('#renew').hidden=false;$('#renew').textContent='Novo código';
     }
     if(m.type==='paired'){
-      clearTimeout(awayTimer);away=false;paired=true;expiry=null;sent='';
+      const firstPair=!paired;tvVoiceKey=m.voiceKey||'';clearTimeout(awayTimer);away=false;paired=true;expiry=null;sent='';
       $('#code').hidden=true;$('#code').removeAttribute('src');
       pairing.close();document.body.classList.add('linked');pairButton.textContent='● Celular conectado';
+      if(directTV&&firstPair){homeScreen();speak('Oi! Eu sou a Lili. Vamos brincar?')}
       publish();
     }
     if(m.type==='cmd'&&paired){
       let warning='';
-      try{warning=applyCommand(m.action,m.value)}catch{warning='Confira a tela da Lili no Mac.'}
+      try{warning=applyCommand(m.action,m.value)}catch{warning='Confira a tela da Lili.'}
       publish(m.id,warning);
     }
     if(m.type==='away'){
       away=true;pairButton.textContent='Celular sem sinal';
       awayTimer=setTimeout(()=>{if(away){if(active())pause(false);disconnect();notify('Celular desconectado. Leia um novo código.')}},45000);
     }
-    if(m.type==='left'){if(active())pause(false);disconnect()}
+    if(m.type==='left'){if(active())pause(false);disconnect();if(directTV)homeScreen()}
   };
   ws.onclose=e=>{
     if(remote!==ws)return;
     if(paired&&active())pause(false);
     remote=null;resetLink();
     if(!pairing.open)pairing.showModal();
-    $('#pairText').textContent=e.code===4003?'Já existe outra janela da Lili controlando a sala. Feche a anterior e tente novamente.':'Sala indisponível. Abra “Abrir Lili na TV.command” e use a nova janela.';
+    $('#pairText').textContent=e.code===4003?'Já existe outra janela da Lili controlando a sala. Feche a anterior e tente novamente.':'Sala indisponível. Confira o endereço no Mac e reabra a página na TV.';
     $('#renew').hidden=false;$('#renew').textContent='Tentar novamente';$('#unpair').hidden=true;
   };
 }
 pairButton.onclick=openPair;
+if(directTV){
+  const button=$('#tvOK');
+  button.focus();
+  button.onclick=()=>{
+    enableAudio();
+    if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
+      try{Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{})}catch{}
+    }
+    openPair();
+  };
+  // D-pad e OK funcionam mesmo em navegadores sem navegação espacial.
+  document.addEventListener('keydown',event=>{
+    const key=event.keyCode;
+    if(pairing.open&&[37,38,39,40].includes(key)){
+      const buttons=Array.from(pairing.querySelectorAll('button')).filter(b=>!b.hidden);
+      const step=key===37||key===38?-1:1;
+      buttons[(buttons.indexOf(document.activeElement)+step+buttons.length)%buttons.length].focus();
+      event.preventDefault();return;
+    }
+    if(key!==13&&key!==23&&event.key!=='Enter')return;
+    event.preventDefault();
+    if(event.repeat)return;
+    if(pairing.open){
+      if(pairing.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON')document.activeElement.click();
+      return;
+    }
+    if(paired)openPair();else button.click();
+  });
+}
 $('#renew').onclick=()=>{
-  if(remote?.readyState===1){
+  if(remote&&remote.readyState===1){
     if(paired&&active())pause(false);
     remote.send('{"type":"new"}');
   }else openPair();
 };
 $('#unpair').onclick=()=>{if(active())pause(false);disconnect()};
 $('#pairClose').onclick=()=>pairing.close();
-pairing.onclose=()=>{if(!paired&&remote)disconnect()};
+pairing.onclose=()=>{if(!paired&&remote)disconnect();if(directTV&&!paired)$('#tvOK').focus()};
 setInterval(()=>{
-  if(expiry&&Date.now()>=expiry&&remote?.readyState===1){
+  if(expiry&&Date.now()>=expiry&&remote&&remote.readyState===1){
     expiry=null;remote.send('{"type":"new"}');
   }
   if(paired&&!away)publish();
@@ -971,7 +1048,7 @@ function applyCommand(action,value){
   if(action==='off'){dismiss();release();render(false);return}
   if(action==='mute')return $('#mute').click();
   if(action==='volume'&&/^([0-9]{1,2}|100)$/.test(value))return volume(Number(value));
-  if(document.hidden||document.querySelector('dialog[open]'))return 'Volte à Lili no Mac e feche a janela de ajustes.';
+  if(document.hidden||document.querySelector('dialog[open]'))return 'Volte à Lili e feche a janela de ajustes.';
   if(action==='voice'&&neuralAvailable&&['system','neural'].includes(value)){
     $('#voiceChoice').value=value;voiceLabel();speak('Oi! Eu sou a Lili. Vem dançar comigo?');return;
   }
@@ -985,6 +1062,10 @@ function applyCommand(action,value){
   if(action==='start'&&['show','count'].includes(value))return start(value);
   if(action==='scan'&&mode!=='dance'&&stream&&phase==='ask'){scan();return}
   if(action==='confirm'&&guess&&guess===value&&phase==='ask')return accept(guess);
+  if(action==='figure'&&/^(círculo|quadrado|triângulo) (azul|amarelo|vermelho)$/.test(value)){
+    if(mode!=='show'||phase!=='ask')start('show',false);
+    accept(value);return;
+  }
   if(action==='answer'&&['maçã','bola','cachorro','vermelho','azul','amarelo','círculo','quadrado','triângulo','1','2','3'].includes(value)){
     const next=/^[123]$/.test(value)?'count':'show';
     if(mode!==next||phase!=='ask')start(next,false);

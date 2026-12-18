@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lili • Entrar na sala</title>
+<style>
+body{margin:0;text-align:center;font:600 3.1vh/1.4 sans-serif;color:#453267;background:linear-gradient(#aee6ff,#e6faff 80%,#c2e88e 80%);min-height:100vh;display:flex;align-items:center;justify-content:center}
+main{background:white;border-radius:5vh;box-shadow:0 1vh #665a9d24;padding:5vh 8vw;max-width:62vw}
+h1{margin:0;color:#7341bf;font-size:7vh}
+p{margin:2vh auto}
+input,button{font:inherit;display:block;border-radius:2vh;padding:1.5vh 3vw;margin:3vh auto;text-align:center}
+input{color:inherit;letter-spacing:.3em;font-size:5vh;border:3px solid #cdbaf2;width:10em;max-width:80%}
+button{background:#6941b5;color:white;border:0}
+:focus{outline:5px solid #ffbc31;outline-offset:4px}
+</style>
+<main>
+<h1>Lili</h1><p>Código da sala</p>
+<label for="pin">Digite os seis números do final do endereço mostrado no Mac.</label>
+<input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autofocus>
+<button id="go">Entrar</button>
+</main>
+<script>
+var input=document.getElementById('pin');
+function go(){
+  if(/^\d{6}$/.test(input.value))location.replace('/'+input.value);
+  else input.focus();
+}
+document.getElementById('go').onclick=go;
+input.onkeydown=function(e){if(e.keyCode===13)go()};
+</script>
+</html>

@@ -1,20 +1,36 @@
 # Lili na TV com controle pelo celular
 
-[Seguro] **Para brincar agora no Mac**, abra `Abrir Lili na TV.command` com dois cliques no Finder. O servidor local precisa de Node.js, já instalado neste Mac. Deixe o Terminal aberto. Se a sala já estiver em execução, abra [a tela da TV no Mac](http://127.0.0.1:8733/).
+[Seguro] O endereço do Mac começa por 127.0.0.1 e só abre no próprio Mac. Na TV, use o endereço da rede que termina em seis dígitos.
 
-1. [Seguro] Use o mesmo Wi-Fi de confiança no Mac e no celular. Espelhe o Mac na TV pelo HDMI ou pelo espelhamento de tela. Confira a saída de áudio. Se aparecer um aviso de rede do macOS para o Node, a conexão do celular depende de permitir conexões de entrada.
-2. [Seguro] Na janela da Lili no Chrome do Mac, clique em **Conectar celular**. Aponte a câmera do celular para o QR Code da TV e abra o link. O código vale por três minutos, é renovado na tela e só serve uma vez. O aparelho não precisa instalar nada.
-3. [Seguro] No celular, toque em **Maçã** e confira a fala “M de maçã!”. Tente **Conta comigo → Três**, **Celebrar**, uma frase sua e **Pausar**. Há volume, botão de mudo e encerramento. Se faltar voz local pt-BR, a TV mantém as legendas.
-4. [Seguro] Ao parear, os controles da TV somem. Mova o mouse para mostrá-los. **Celular conectado** permite trocar o aparelho ou desconectar. Para usar os cartões, ative a câmera no Mac, abra uma brincadeira e escolha **Olhar agora** no celular. Confirme a sugestão ou selecione a resposta certa. O celular não pode ligar a câmera.
-5. [Seguro] **Encerrar** termina a brincadeira e desliga a câmera. O telefone segue pareado para a próxima rodada. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, abra `Fechar Lili.command` ou pressione Control+C no Terminal da sala. Feche a aba da TV. O servidor também termina após duas horas sem comandos.
+1. [Seguro] Coloque o Mac, a TV e o celular no mesmo Wi-Fi particular. Abra `Abrir Lili na TV.command` no Mac e deixe o Terminal aberto e o Mac acordado. Se a sala estiver rodando, consulte [o endereço atual da TV no Mac](http://127.0.0.1:8734/#tv).
+2. [Seguro] Digite o endereço completo na barra do navegador da TV, incluindo http e a porta 8734. Se aparecer **Código da sala**, digite os seis dígitos finais. Ao reiniciar o servidor, consulte o novo código. Só uma tela por sala pode comandar a brincadeira.
+3. [Seguro] Aperte **OK · Conectar celular** na TV para liberar o som e mostrar o QR Code. Leia com a câmera do POCO e abra no Chrome. O código é de uso único e se renova em três minutos. Depois do pareamento, use o celular para controlar a Lili. No modo TV a câmera fica desativada.
+4. [Seguro] Teste **Maçã**, **Conta comigo** e **Dança da estátua**. Se faltar som, confira o volume da TV e do controle. Para reconectar outro aparelho, use OK na TV e **Trocar celular**. [Provável] Para o primeiro ensaio, teste sozinho antes de chamar as crianças.
+5. [Seguro] **Encerrar** termina a brincadeira e mantém o pareamento. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, use `Fechar Lili.command` ou Control+C no Terminal da sala. A sala fecha após duas horas sem comandos.
 
-[Seguro] Se perder o sinal, o celular tenta se reconectar. Ao detectar 45 segundos de desconexão contínua, a TV pausa e desfaz o vínculo. Se o link não abrir, confira se ambos estão na mesma rede sem isolamento entre dispositivos. Se mudar de Wi-Fi, feche e reabra o servidor e gere outro código. O endereço 127.0.0.1 só funciona no próprio Mac.
+## Uma pista pela fala do adulto
 
-[Seguro] O canal é HTTP e WebSocket na rede local, sem criptografia de transporte. Use apenas uma rede particular de confiança, evite dados pessoais nas frases e não compartilhe o código. O celular recebe texto da tela, tempo, volume, estado da câmera e sugestão, sem vídeo ou áudio. A chave temporária de reconexão fica na sessão da aba. A página de controle só envia comandos depois do pareamento. O servidor não grava mensagens. O modo sem controle continua disponível no HTML avulso.
+[Seguro] A Lili só recebe uma pista após sua confirmação. Ela interpreta palavras da frase e não vê objetos. A opção de voz funciona em rodadas curtas, sem escuta contínua.
 
-[Seguro] Testado com dois contextos de navegador no Mac, usando leitura do QR renderizado e o endereço da interface de rede. Nenhuma validação com o telefone físico, com as crianças ou com a saída HDMI. [Provável] Faça a primeira rodada só com um adulto, sem câmera.
+- [Seguro] Em **Dar uma pista por voz**, toque no campo e use o [microfone do teclado do Android](https://support.google.com/gboard/answer/2781851?hl=pt-BR). Fale “Olha que bola azul bonita!”, encerre o ditado e confira a sugestão. Toque em **Confirmar • bola azul** para a Lili perguntar o que mais tem essa cor. O ditado é processado pelo serviço do teclado e pode depender da internet. Também é possível digitar e corrigir.
+- [Seguro] Para usar o Whisper do Mac, abra **Gravar ou escolher áudio curto**. O navegador pode oferecer o gravador ou um seletor de arquivo. Escolha uma fala curta do adulto, como “Você trouxe dois bloquinhos”. A sala recebe o arquivo inteiro, de até 2 MB, e processa até 8 segundos. A Lili não salva o áudio em disco. O gravador do Android pode manter sua própria cópia.
+- [Seguro] O controle identifica bola, maçã, cachorro, círculo, quadrado, triângulo, vermelho, azul, amarelo e quantidades de um a três. “Olha isso!” não informa o objeto. A transcrição e as regras podem errar. Confira a sugestão e use **Limpar** se necessário. A prévia expira após um minuto. Só a ação confirmada vai para a tela.
+- [Seguro] O endereço HTTP da rede local [não permite ao navegador abrir diretamente o microfone](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). **Segurar para falar** depende de conexão segura, suporte a MediaRecorder e transcrição instalada. O modo HTTPS opcional está desativado por padrão.
 
----
+[Seguro] A sala padrão usa HTTP e WebSocket sem criptografia. Escolha uma rede de confiança. Não compartilhe o endereço ou o código. Evite registrar vozes de crianças, nomes e dados pessoais. Se preferir, use os botões. A chave temporária fica na sessão da aba. A sala não grava histórico e não envia o áudio para uma API externa.
+
+[Seguro] Se o celular perder o sinal, o controle tenta reconectar. Após 45 segundos sem o telefone a tela pausa e desfaz o vínculo. Se o link não abrir, confira se a rede permite comunicação entre os aparelhos e se o firewall do Mac permite a entrada do Node. Ao mudar de rede, feche e reabra a sala. Se a TV tiver um navegador incompatível, abra a Lili no Mac, feche a janela de endereço e use **Conectar celular**. Nesse modo a câmera opcional só pode ser ativada no Mac.
+
+## Preparação e testes
+
+[Seguro] O kit usa Node.js e inclui os módulos da sala e os MP3. Os modelos de voz e transcrição estão instalados neste Mac, fora do ZIP. Em outro Mac compatível, execute `Preparar voz neural.command` com Python 3.12 e `Preparar escuta.command` com CMake, ferramentas de linha de comando da Apple e FFmpeg. A preparação baixa e verifica os pesos do [Whisper.cpp](https://github.com/ggml-org/whisper.cpp) e do Kokoro. Reinicie a sala depois da instalação.
+
+[Seguro] A opção HTTPS para o controle requer um nome de rede que resolva para o IP do Mac e um certificado válido para esse nome, confiável no telefone. Configure as variáveis de ambiente `LILI_TLS_HOST` com o nome sem porta, `LILI_TLS_CERT` com o caminho da cadeia de certificados e `LILI_TLS_KEY` com o caminho da chave privada, fora da pasta do kit. Execute `node sala.cjs`. O QR usa HTTPS na porta seguinte, normalmente 8735. A TV segue por HTTP na rede local. Não ignore alertas de certificado.
+
+[Seguro] O ensaio usou duas janelas de Chrome no Mac, leitura dos pixels do QR Code, rede local, áudio sintético M4A, voz neural e reprodução musical. A captura por pressão foi testada separadamente com HTTPS e um microfone simulado. A compatibilidade com a TV e o POCO físicos ainda precisa de validação.
+
+[Seguro] Com as dependências de teste abaixo e a sala de ensaio na porta 8732, execute `node testes/tv.cjs` e `node testes/escuta.cjs`. Para incluir transcrição no primeiro teste, use `LILI_TEST_AUDIO` com o caminho de um arquivo sintético dizendo “Você trouxe dois bloquinhos”. Para o segundo teste com captura simulada, use uma sala de ensaio HTTPS na porta base 8740, `LILI_TEST_CERT` com o certificado de ensaio e `LILI_TEST_WAV` com a mesma frase em WAV. O navegador isolado do teste reconhece a chave pública desse certificado somente durante a execução.
+
 
 ## Versão independente e análise inicial
 ### Lili, a coelha professora
@@ -52,7 +68,7 @@
 
 [Seguro] A câmera começa desligada. A prévia é contínua enquanto estiver ligada. Só o comando de olhar lê pixels do centro. A parte de fora do tracejado ainda aparece na TV. A interface da área do adulto é acessível por toque, sem autenticação. [Provável] Enquadrar só a mesa ou o papel reduz exposição e melhora a leitura. Evite gravar ou espelhar em ambientes públicos.
 
-[Seguro] O código não pede microfone, não cria contas e não armazena fotos, nomes ou histórico em disco. O estado vive na página. Há bloqueio de conexões de dados pela política de conteúdo, fontes incorporadas e seleção exclusiva de sintetizador marcado como local pelo navegador. [Seguro] Isso não controla o sistema operacional, extensões, gravação externa ou permissões lembradas pelo navegador.
+[Seguro] O HTML avulso não pede microfone, não cria contas e não armazena fotos, nomes ou histórico em disco. O estado vive na página. Há bloqueio de conexões de dados pela política de conteúdo, fontes incorporadas e seleção exclusiva de sintetizador marcado como local pelo navegador. [Seguro] Isso não controla o sistema operacional, extensões, gravação externa ou permissões lembradas pelo navegador.
 
 [Seguro] O art. 14 da [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), o [Enunciado 1 da ANPD](https://bibliotecadigital.mj.gov.br/bitstream/1/10215/2/Enunciado_ANPD_2023_1.html) e o [ECA Digital, em especial art. 7º](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm) são referências para melhor interesse e proteção por padrão. [Provável] Antes de distribuir, faça revisão jurídica da finalidade, da base legal, dos controles parentais, da transparência e de eventuais terceiros, além de revisão pedagógica das falas. [Seguro] Não houve avaliação de conformidade.
 
@@ -95,11 +111,11 @@
 
 ## Música e voz local
 
-[Seguro] Nesta versão, abra a sala no Mac em http://127.0.0.1:8733/ e leia o novo QR. No celular, escolha **Dançar com a Lili**. No Mac sem controle, use **Músicas**. Os botões de pausa, retomada e volume valem também para a música. Uma resposta ou reação troca a atividade. A câmera continua opcional. A sala anterior na porta 8731 é independente e pode ser encerrada com Control+C no Terminal correspondente.
+[Seguro] Nesta versão, abra a sala no Mac em http://127.0.0.1:8734/ e leia o novo QR. No celular, escolha **Dançar com a Lili**. No Mac sem controle, use **Músicas**. Os botões de pausa, retomada e volume valem também para a música. Uma resposta ou reação troca a atividade. A câmera continua opcional. A sala anterior na porta 8731 é independente e pode ser encerrada com Control+C no Terminal correspondente.
 
 [Seguro] As três miniaturas instrumentais usam melodias e arranjos criados para o protótipo, com instruções faladas sintetizadas. Não há gravações de terceiros nem canto nas faixas. Em **Dois passinhos**, a Lili se desloca de lado. A **Valsa da nuvem** tem três tempos e balanço. Em **Dança da estátua**, a música para em três compassos e a coelha congela. Se a opção de reduzir movimento estiver ligada, a animação ampla é suprimida. A marcação é específica dessas três faixas. A pasta musicas deve acompanhar o HTML.
 
-[Seguro] As falas em tempo real usam o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) com [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx), síntese em português e mistura dos timbres pf_dora e af_heart. O navegador do Mac pede o áudio a um processo local, sem mandar a frase para um serviço externo. O primeiro pedido carrega o modelo. Em caso de falha, há uma alternativa pela voz do sistema. As instruções dentro dos MP3 são fixas. Use **Ouvir voz** no celular fora da dança ou **Área do adulto** no Mac para comparar as falas. O HTML aberto diretamente usa a voz do sistema.
+[Seguro] As falas em tempo real usam o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) com [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx), síntese em português e mistura dos timbres pf_dora e af_heart. O navegador da TV ou do Mac pede o áudio a um processo local, sem mandar a frase para um serviço externo. O primeiro pedido carrega o modelo. Em caso de falha, há uma alternativa pela voz do sistema. As instruções dentro dos MP3 são fixas. Use **Ouvir voz** no celular fora da dança ou **Área do adulto** no Mac para comparar as falas. O HTML aberto diretamente usa a voz do sistema.
 
 [Seguro] A pasta .voz-local deste Mac contém o ambiente isolado e os pesos. Não estão no ZIP. Para outra instalação com Node e Python 3.12 em um Mac compatível, use Preparar voz neural.command com internet uma vez. O kit contém os MP3 prontos. Para regenerá-los com ffmpeg e o modelo instalados, execute `.voz-local/env/bin/python musicas/guias.py`. Para verificar a dança e a voz neural com a sala de ensaio da porta 8732 em execução, use `node testes/musica.cjs` com as mesmas dependências dos testes do controle.
 
