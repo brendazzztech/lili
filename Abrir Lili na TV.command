@@ -5,8 +5,8 @@ if ! command -v node >/dev/null; then
   echo "Este Mac precisa do Node.js para iniciar a sala."
   exit 1
 fi
-if curl -fsS --max-time 1 http://127.0.0.1:8731/ 2>/dev/null | grep 'id="pairPhone"' >/dev/null; then
-  open -a 'Google Chrome' http://127.0.0.1:8731/
+if curl -fsS --max-time 1 http://127.0.0.1:8733/ 2>/dev/null | grep 'id="pairPhone"' >/dev/null; then
+  open -a 'Google Chrome' http://127.0.0.1:8733/
   exit
 fi
 if [[ ! -d node_modules/ws || ! -d node_modules/qrcode-generator ]]; then

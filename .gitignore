@@ -1,1 +1,3 @@
 node_modules/
+.voz-local/
+__pycache__/

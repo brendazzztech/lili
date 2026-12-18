@@ -40,6 +40,10 @@ footer button{font-size:15px}
 [hidden]{display:none!important}
 #notice{font-size:14px;color:#734413;padding:12px 0}
 #cameraArea{margin-top:12px}
+#songs{display:flex;gap:7px;margin:9px 0 14px}
+#songs button{font-size:14px;min-height:58px;color:#6f388c;background:#f9e1fa;box-shadow:0 3px #ebc1ef}
+#songs button.hot{background:#833eae;color:white}
+#voices{margin-top:10px;font-size:14px}
 </style>
 <main>
 <header><h1>Controle da Lili</h1><span id="link">Conectando…</span></header>
@@ -49,9 +53,11 @@ footer button{font-size:15px}
 <p id="caption" aria-live="polite"></p>
 <small id="feedback"></small></section>
 <div id="play">
+<h2>♫ Dançar com a Lili</h2>
+<div id="songs"><button data-song="passinhos">Dois passinhos</button><button data-song="balanco">Valsa da nuvem</button><button data-song="estatua">Dança da estátua</button></div>
 <h2>Brincadeira</h2>
 <div class="row"><button data-mode="show">Mostra pra mim</button><button data-mode="count">Conta comigo</button></div>
-<section>
+<section id="items">
 <div class="row"><strong id="prompt">O que apareceu?</strong><button style="flex:none;padding:9px 14px;font-size:14px" id="again">Pedir de novo</button></div>
 <div id="choices"></div>
 <div class="row" id="cameraArea" hidden><button data-act="scan">Olhar agora</button><button id="yes" class="hot" hidden></button></div>
@@ -63,6 +69,7 @@ footer button{font-size:15px}
 </div>
 <section>
 <div class="row"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100"><button style="flex:none" data-act="mute" id="mute">Silenciar</button></div>
+<div class="row" id="voices"><span>Ouvir voz</span><button data-voice="neural">Lili neural</button><button data-voice="system">Sistema</button></div>
 <small id="camera"></small>
 <button data-act="off" id="off" hidden>Desligar câmera</button>
 </section>
@@ -120,9 +127,14 @@ function cmd(action,value=''){
 }
 function draw(){
   const {mode,phase,title,volume,seconds,camera,guess,busy,feedback}=state;
-  if(mode)selection=mode;
+  selection=mode||'show';
+  $('#items').hidden=mode==='dance';
+  $('#voices').hidden=!state.neural||!!state.track||phase==='pause'||phase==='end';
+  document.querySelectorAll('[data-song]').forEach(b=>b.classList.toggle('hot',state.track===b.dataset.song));
+  document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('hot',state.voice===b.dataset.voice));
+  $('[data-act=repeat]').textContent=state.track&&phase!=='pause'?'Reiniciar':'Repetir fala';
   const paused=phase==='pause',done=phase==='end',home=phase==='home';
-  $('#stage').textContent=({home:'Tudo pronto',ask:'Esperando a resposta',answer:'Lili respondeu',pause:'Em pausa',end:'Fim da brincadeira'})[phase];
+  $('#stage').textContent=({home:'Tudo pronto',finale:'Fim da dança',ask:mode==='dance'?'Dançando':'Esperando a resposta',answer:'Lili respondeu',pause:'Em pausa',end:'Fim da brincadeira'})[phase];
   $('#time').textContent=home?'':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' / 5:00';
   $('#caption').textContent=title;
   $('#feedback').textContent=feedback||'';$('#feedback').hidden=!feedback;
@@ -155,6 +167,8 @@ function draw(){
     $('#choices').append(b);
   });
 }
+document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>cmd('song',b.dataset.song));
+document.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>cmd('voice',b.dataset.voice));
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>cmd('start',b.dataset.mode));
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>cmd(b.dataset.act));
 $('#pause').onclick=()=>state.phase==='home'?cmd('start',selection):cmd(state.phase==='pause'?'resume':'pause');

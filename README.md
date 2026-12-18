@@ -1,6 +1,6 @@
 # Lili na TV com controle pelo celular
 
-[Seguro] **Para brincar agora no Mac**, abra `Abrir Lili na TV.command` com dois cliques no Finder. O servidor local precisa de Node.js, já instalado neste Mac. Deixe o Terminal aberto. Se a sala já estiver em execução, abra [a tela da TV no Mac](http://127.0.0.1:8731/).
+[Seguro] **Para brincar agora no Mac**, abra `Abrir Lili na TV.command` com dois cliques no Finder. O servidor local precisa de Node.js, já instalado neste Mac. Deixe o Terminal aberto. Se a sala já estiver em execução, abra [a tela da TV no Mac](http://127.0.0.1:8733/).
 
 1. [Seguro] Use o mesmo Wi-Fi de confiança no Mac e no celular. Espelhe o Mac na TV pelo HDMI ou pelo espelhamento de tela. Confira a saída de áudio. Se aparecer um aviso de rede do macOS para o Node, a conexão do celular depende de permitir conexões de entrada.
 2. [Seguro] Na janela da Lili no Chrome do Mac, clique em **Conectar celular**. Aponte a câmera do celular para o QR Code da TV e abra o link. O código vale por três minutos, é renovado na tela e só serve uma vez. O aparelho não precisa instalar nada.
@@ -92,3 +92,15 @@
 ## Repetir o ensaio técnico do controle
 
 [Seguro] O ensaio usa Chrome, dois contextos de navegador e leitura do QR em pixels. Com a rede local ativa, execute a sala de teste em um terminal com `LILI_PORT=8732 node sala.cjs`. Em outro terminal, nesta pasta, rode `npm install --no-save --package-lock=false playwright@1.56.1 pngjs jsqr` e `node testes/controle.cjs`. Finalize a sala de teste com Control+C.
+
+## Música e voz local
+
+[Seguro] Nesta versão, abra a sala no Mac em http://127.0.0.1:8733/ e leia o novo QR. No celular, escolha **Dançar com a Lili**. No Mac sem controle, use **Músicas**. Os botões de pausa, retomada e volume valem também para a música. Uma resposta ou reação troca a atividade. A câmera continua opcional. A sala anterior na porta 8731 é independente e pode ser encerrada com Control+C no Terminal correspondente.
+
+[Seguro] As três miniaturas instrumentais usam melodias e arranjos criados para o protótipo, com instruções faladas sintetizadas. Não há gravações de terceiros nem canto nas faixas. Em **Dois passinhos**, a Lili se desloca de lado. A **Valsa da nuvem** tem três tempos e balanço. Em **Dança da estátua**, a música para em três compassos e a coelha congela. Se a opção de reduzir movimento estiver ligada, a animação ampla é suprimida. A marcação é específica dessas três faixas. A pasta musicas deve acompanhar o HTML.
+
+[Seguro] As falas em tempo real usam o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) com [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx), síntese em português e mistura dos timbres pf_dora e af_heart. O navegador do Mac pede o áudio a um processo local, sem mandar a frase para um serviço externo. O primeiro pedido carrega o modelo. Em caso de falha, há uma alternativa pela voz do sistema. As instruções dentro dos MP3 são fixas. Use **Ouvir voz** no celular fora da dança ou **Área do adulto** no Mac para comparar as falas. O HTML aberto diretamente usa a voz do sistema.
+
+[Seguro] A pasta .voz-local deste Mac contém o ambiente isolado e os pesos. Não estão no ZIP. Para outra instalação com Node e Python 3.12 em um Mac compatível, use Preparar voz neural.command com internet uma vez. O kit contém os MP3 prontos. Para regenerá-los com ffmpeg e o modelo instalados, execute `.voz-local/env/bin/python musicas/guias.py`. Para verificar a dança e a voz neural com a sala de ensaio da porta 8732 em execução, use `node testes/musica.cjs` com as mesmas dependências dos testes do controle.
+
+[Seguro] Para o uso familiar, a exceção de execução musical sem lucro não autoriza por si só incorporar gravações ao produto. Consulte os [arts. 29, 46 e 93 da Lei 9.610/98](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm), o [Ministério da Cultura](https://www.gov.br/cultura/pt-br/assuntos/direitos-autorais/perguntas-frequentes/perguntas-frequentes) e o [ECAD](https://www4.ecad.org.br/servicos-digitais-informacoes-gerais/). [Seguro] Não houve análise jurídica de liberação comercial, exclusividade das composições ou direitos sobre saídas de IA.

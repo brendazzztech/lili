@@ -6,10 +6,11 @@ const {execFileSync,spawn} = require('node:child_process');
 const {randomBytes} = require('node:crypto');
 const {WebSocketServer} = require('ws');
 const qr = require('qrcode-generator');
-const port = Number(process.env.LILI_PORT || 8731);
+const port = Number(process.env.LILI_PORT || 8733);
 const local = '127.0.0.1';
 const read = file => fs.readFileSync(__dirname+'/'+file,'utf8');
-const tv = read('Lili-prototipo.html');
+const neural=require('./voz.cjs');
+const tv = read('Lili-prototipo.html').replace('<html lang="pt-BR">','<html lang="pt-BR" data-neural="'+(neural.installed?'yes':'no')+'">');
 const mobile = read('controle.html').replace('/* FONTES */',tv.match(/@font-face.*\n@font-face.*/)[0]);
 let preferred='en0';
 try { preferred=execFileSync('/sbin/route',['-n','get','default'],{encoding:'utf8'}).match(/interface: (\w+)/)[1] }catch{}
@@ -42,13 +43,29 @@ function serve(address,isTV){
        req.url==='/fechar' && req.headers['x-lili']==='fechar'){
       res.writeHead(204);res.end(()=>process.exit(0));return;
     }
+    if(isTV && req.headers.host===host){
+      if(req.url==='/voz' && req.method==='POST' && req.headers.origin==='http://'+host)
+        return neural.request(req,res);
+      if(req.method==='GET' && /^\/musicas\/(passinhos|balanco|estatua)\.mp3$/.test(req.url)){
+        const file=__dirname+req.url;
+        if(!fs.existsSync(file)){res.writeHead(404);res.end();return}
+        const size=fs.statSync(file).size;
+        const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+        const start=range?Number(range[1]):0,end=range?.[2]?Math.min(size-1,Number(range[2])):size-1;
+        if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+size});res.end();return}
+        const headers={'Content-Type':'audio/mpeg','Content-Length':end-start+1,'Accept-Ranges':'bytes'};
+        if(range)headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+        res.writeHead(range?206:200,headers);
+        fs.createReadStream(file,{start,end}).pipe(res);return;
+      }
+    }
     if(req.headers.host!==host || req.method!=='GET'||req.url!=='/'){
       res.writeHead(404);res.end();return;
     }
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
       'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
       'Permissions-Policy':'microphone=(), geolocation=(), camera='+(isTV?'(self)':'()'),
-      'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src ws://"+host});
+      'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; media-src 'self' blob:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' ws://"+host});
     res.end(isTV?tv:mobile);
   });
   const sockets=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false});
