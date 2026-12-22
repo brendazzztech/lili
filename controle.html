@@ -58,6 +58,15 @@ footer button{font-size:15px}
 #list{display:grid;gap:7px;margin-top:8px}
 #list button{display:flex;text-align:left;justify-content:space-between;align-items:center;padding:10px 14px}
 #list small{margin:4px 0 0}#list b{color:#7847c9}
+#missionStart{background:#f1e9ff}
+#missionStart button{width:100%;text-align:left;padding:.8em 1em}
+#missionStart button+button{margin-top:9px}
+#missionControls{background:#fffdf5}
+#missionControls .row{margin:8px 0}
+#missionControls button{min-height:50px}
+#missionControls [data-rainbow=skip],#missionControls [data-rainbow=finish]{width:100%;margin-top:5px}
+#missionColor{display:flex;align-items:center;gap:.55em;margin-bottom:.45em}
+#missionColor:before{content:"";height:1em;width:1em;border-radius:50%;background:var(--swatch);border:1px solid #40315e35}
 </style>
 <main>
 <header><h1>Controle da Lili</h1><span id="link">Conectando…</span></header>
@@ -66,6 +75,33 @@ footer button{font-size:15px}
 <section><div class="row" id="state"><span id="stage"></span><span id="time"></span></div>
 <p id="caption" aria-live="polite"></p>
 <small id="feedback"></small></section>
+<section id="missionStart">
+<h2>Missões da Lili</h2>
+<button class="hot" id="rainbowStart">O arco-íris que perdeu as cores</button>
+<button class="hot" id="festaStart">A festa das estátuas</button>
+<button class="hot" id="picnicStart">O piquenique dos três</button>
+</section>
+<section id="picnicControls" hidden aria-label="Comandos do piquenique">
+<div class="row" id="picnicSearch">
+<button class="hot" data-picnic="found">Achamos um objeto</button>
+<button data-picnic="wait">Repetir pedido</button>
+</div>
+<button class="hot" data-picnic="sing">Cantar e contar</button>
+</section>
+<section id="missionControls" hidden aria-label="Comandos da missão">
+<strong id="missionColor"></strong>
+<div class="row" id="findColor">
+<button class="hot" data-rainbow="found">Achamos</button>
+<button data-rainbow="wait">Mais tempo</button>
+</div>
+<button data-rainbow="skip">Pular cor</button>
+<div class="row" id="singAlong" hidden>
+<button data-rainbow="replay">Cantar de novo</button>
+<button class="hot" data-rainbow="next">Continuar missão</button>
+</div>
+<div class="row" id="rainbowDance" hidden><button class="hot" data-rainbow="dance">Dançar com a Lili</button></div>
+<button data-rainbow="finish" hidden>Finalizar missão</button>
+</section>
 <div id="play">
 <section id="hints"><details id="hintBox">
 <summary>Dar uma pista por voz</summary>
@@ -233,6 +269,7 @@ function connect(){
     if(m.type!=='state')return;
     ready=true;$('#panel').inert=false;$('#panel').hidden=false;
     $('#link').className='ok';$('#link').textContent='● Na TV';
+    if((m.mission&&!state.mission)||(m.picnic&&!state.picnic)||(m.mode==='festa'&&state.mode!=='festa'))resetHint();
     state=m;
     if(m.ack===pendingId){clearTimeout(deadline);pendingId=null}
     note(m.warning||'');
@@ -247,24 +284,49 @@ function cmd(action,value=''){
   deadline=setTimeout(()=>{offline('TV sem resposta. Tentando reconectar…');socket.close();connect()},4000);
 }
 function draw(){
-  const {mode,phase,title,volume,seconds,camera,guess,busy,feedback}=state;
+  const {mode,phase,title,volume,seconds,camera,guess,busy,feedback,mission,picnic}=state;
+  const festa=mode==='festa';
   selection=mode||'show';
   $('#items').hidden=mode==='dance';
-  $('#pace').hidden=!!state.track||phase==='pause'||phase==='end';
+  $('#pace').hidden=!!mission||!!picnic||!!state.track||phase==='pause'||phase==='end';
   document.querySelectorAll('[data-pace]').forEach(b=>{
     const active=state.ritmo===b.dataset.pace;
     b.classList.toggle('hot',active);b.setAttribute('aria-pressed',String(active));
   });
-  $('#voices').hidden=(state.direct&&!state.systemVoice)||!state.neural||!!state.track||phase==='pause'||phase==='end';
+  $('#voices').hidden=!!mission||!!picnic||(state.direct&&!state.systemVoice)||!state.neural||!!state.track||phase==='pause'||phase==='end';
   document.querySelectorAll('[data-song]').forEach(b=>b.classList.toggle('hot',state.track===b.dataset.song));
   document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('hot',state.voice===b.dataset.voice));
-  $('[data-act=repeat]').textContent=state.track&&phase!=='pause'?'Reiniciar':'Repetir fala';
+  $('[data-act=repeat]').textContent=festa&&phase==='finale'?'Dançar de novo':state.track&&phase!=='pause'?'Reiniciar':'Repetir fala';
+  $('[data-act=repeat]').hidden=!!mission||!!picnic;
   const paused=phase==='pause',done=phase==='end',home=phase==='home';
-  $('#stage').textContent=({home:'Tudo pronto',finale:'Fim da dança',ask:mode==='dance'?'Dançando':'Esperando a resposta',answer:'Lili respondeu',pause:'Em pausa',end:'Fim da brincadeira'})[phase];
+  $('#stage').textContent=mission
+    ? paused?'Missão em pausa':done?(mission.complete?'Missão completa':'Missão encerrada'):'Missão do arco-íris'
+    : picnic?paused?'Piquenique em pausa':phase==='finale'?'Contagem completa':'Piquenique • '+picnic.found+' de 3'
+    : ({home:'Tudo pronto',finale:festa?'Missão completa':'Fim da dança',ask:festa?'Festa das estátuas':mode==='dance'?'Dançando':'Esperando a resposta',answer:'Lili respondeu',pause:'Em pausa',end:'Fim da brincadeira'})[phase];
   $('#time').textContent=home?'':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' / 5:00';
   $('#caption').textContent=title;
   $('#feedback').textContent=feedback||'';$('#feedback').hidden=!feedback;
-  $('#play').hidden=paused||done;
+  $('#play').hidden=!!mission||!!picnic||festa||paused||done;
+  $('#missionStart').hidden=!!mission||!!picnic||(festa&&phase==='ask')||paused||done;
+  $('#picnicControls').hidden=!picnic||picnic.playing||paused||done;
+  if(picnic){
+    $('#picnicSearch').hidden=picnic.found===3;
+    $('[data-picnic=sing]').hidden=picnic.found<3;
+    $('[data-picnic=sing]').textContent=phase==='finale'?'Contar de novo':'Cantar e contar';
+  }
+  $('#missionControls').hidden=!mission||paused||done;
+  if(mission&&!paused&&!done){
+    const {color,refrain}=mission;
+    $('#missionColor').hidden=!color;
+    $('#missionColor').textContent=refrain?(refrain==='playing'?'Cantando com a Lili':'Refrão do '+color):color?'Procurando '+color:'';
+    $('#missionColor').style.setProperty('--swatch',({azul:'#4595e8',amarelo:'#edba19',vermelho:'#ed526c'})[color]||'transparent');
+    $('#findColor').hidden=!color||!!refrain;
+    $('[data-rainbow=skip]').hidden=!color||!!refrain;
+    $('#singAlong').hidden=!refrain;
+    $('[data-rainbow=replay]').hidden=refrain==='playing';
+    $('#rainbowDance').hidden=!!color||!!state.track;
+    $('[data-rainbow=finish]').hidden=!!color;
+  }
   $('#cancelVideo').hidden=!state.videoPending;
   if(paused||done)resetHint();
   $('#pause').textContent=paused?'Continuar':home?'Começar':'Pausar';
@@ -272,6 +334,7 @@ function draw(){
   $('#end').textContent=done?'Início':'Encerrar';$('#end').hidden=home;
   if(document.activeElement!==$('#volume'))$('#volume').value=volume;$('#mute').textContent=volume?'Silenciar':'Ativar som';
   $('#camera').textContent=state.direct?'Modo TV • O adulto responde pelo celular.':camera?'Câmera ligada no Mac':'Câmera desligada. Para ativar, use o Mac.';
+  $('#camera').hidden=!!mission||!!picnic||festa;
   $('#off').hidden=!camera;
   $('#cameraArea').hidden=!camera||phase!=='ask';
   $('[data-act=scan]').disabled=busy;
@@ -305,6 +368,15 @@ for(const [code,name,artist] of clips){
   b.onclick=()=>{resetHint();cmd('clipe',code)};
 }
 $('#cancelVideo').onclick=()=>cmd('cancelClip');
+$('#rainbowStart').onclick=()=>cmd('rainbowStart');
+$('#festaStart').onclick=()=>cmd('song','festa-estatuas');
+$('#picnicStart').onclick=()=>cmd('picnicStart');
+document.querySelectorAll('[data-picnic]').forEach(b=>b.onclick=()=>{
+  if(state.picnic)cmd('picnic:'+b.dataset.picnic,state.picnic.turn);
+});
+document.querySelectorAll('[data-rainbow]').forEach(b=>b.onclick=()=>{
+  if(state.mission)cmd('rainbow:'+b.dataset.rainbow,state.mission.turn);
+});
 document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>cmd('song',b.dataset.song));
 document.querySelectorAll('[data-pace]').forEach(b=>b.onclick=()=>cmd('ritmo',b.dataset.pace));
 document.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>cmd('voice',b.dataset.voice));

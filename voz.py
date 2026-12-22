@@ -20,8 +20,20 @@ session = ort.InferenceSession(str(folder / "kokoro-v1.0.onnx"), options, provid
 engine = Kokoro.from_session(session, str(folder / "voices-v1.0.bin"))
 
 
-# Uma única voz em português do Brasil. O ritmo é ajustado na síntese
-# sem alterar a altura do áudio ou esticar a música.
+# A Lili usa apenas os timbres distribuídos com o modelo local.
+# Preserve o predomínio do português na prosódia e suavize o timbre.
+def timbre_lili():
+    base = engine.voices["pf_dora"]
+    suave = engine.voices["jf_tebukuro"]
+    leve = engine.voices["af_nicole"]
+    estilo = base.copy()
+    estilo[..., :128] = .36 * base[..., :128] + .49 * suave[..., :128] + .15 * leve[..., :128]
+    estilo[..., 128:] = .74 * base[..., 128:] + .22 * suave[..., 128:] + .04 * leve[..., 128:]
+    return estilo
+
+
+TIMBRE = timbre_lili()
+ALTURA = 1.055
 RITMOS = {"lento": 0.70, "calmo": 0.79, "normal": 0.92}
 FFMPEG = shutil.which("ffmpeg") or next((str(p) for p in (
     Path("/opt/homebrew/bin/ffmpeg"), Path("/usr/local/bin/ffmpeg")) if p.is_file()), None)
@@ -48,14 +60,17 @@ def speak(text, ritmo="calmo"):
     for phrase in groups:
         if parts:
             parts.append(np.zeros(round(rate * 0.23)))
-        audio, rate = engine.create(phrase, voice="pf_dora", speed=0.91 if FFMPEG else 0.82, lang="pt-br")
+        audio, rate = engine.create(phrase, voice=TIMBRE, speed=0.91 if FFMPEG else RITMOS[ritmo], lang="pt-br")
         parts.append(audio)
     audio = np.concatenate(parts)
-    # Mantém o tom original da voz. A redução de andamento excessiva
-    # dentro do sintetizador introduzia fonemas extras em frases curtas.
+    # O andamento é independente da altura. Suavize a faixa das sibilantes
+    # sem esconder as consoantes finais ou alterar o tempo das músicas.
     if FFMPEG:
+        filtros = (f"asetrate={round(rate * ALTURA)},aresample={rate},"
+                   f"atempo={RITMOS[ritmo] / ALTURA},highpass=f=85,"
+                   "equalizer=f=3600:t=q:w=1.1:g=-1.6")
         cmd = [FFMPEG, "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1",
-               "-i", "pipe:0", "-af", f"atempo={RITMOS[ritmo]}", "-f", "f32le", "pipe:1"]
+               "-i", "pipe:0", "-af", filtros, "-f", "f32le", "pipe:1"]
         audio = np.frombuffer(subprocess.check_output(cmd, input=audio.astype("<f4").tobytes(), timeout=6), dtype="<f4")
     out = io.BytesIO()
     with wave.open(out, "wb") as wav:

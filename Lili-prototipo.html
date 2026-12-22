@@ -33,6 +33,25 @@ header{width:100%;padding:clamp(18px,3.6vh,48px) 4.2vw 0;justify-content:space-b
 main{width:calc(79 * var(--u));display:grid;grid-template-columns:42% 55%;gap:3%;align-items:center;margin:auto;position:relative}
 #friend{position:relative;pointer-events:none}
 #palco3d{position:absolute;top:-4%;left:-19%;width:138%;height:108%;pointer-events:none}
+#lili2d{position:absolute;height:100%;width:137%;top:0;left:50%;transform:translateX(-50%);background:url("lili-2d-sem-laco.png") no-repeat 0 0/200% 200%;filter:drop-shadow(0 6px 4px #62487a22)}
+.desenhada #lili{visibility:hidden}
+.talk #lili2d{animation:liliSway .88s ease-in-out infinite alternate}
+.win #lili2d,#world[data-rainbow-gesture=shine] #lili2d{background-position:0 100%}
+#world[data-rainbow-gesture=look] #lili2d{background-position:100% 0}
+.sleep #lili2d{background-position:100% 100%}
+.dancing #lili2d{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,0px)) rotate(var(--tilt,0deg));transform-origin:center 92%}
+#world.festa #lili2d{transform:translateX(-50%)}
+#world.festa[data-festa-pose=alto] #lili2d{background-position:0 100%}
+#world.festa[data-festa-pose=palmas] #lili2d,#world.festa[data-festa-pose=perfil] #lili2d,#world.festa[data-festa-pose=costas] #lili2d,#world.festa[data-festa-pose=perfil-esquerdo] #lili2d{background-image:url("lili-2d-movimentos.png")}
+#world.festa[data-festa-pose=perfil] #lili2d{background-position:100% 0}
+#world.festa[data-festa-pose=costas] #lili2d{background-position:0 100%}
+#world.festa[data-festa-pose=perfil-esquerdo] #lili2d{background-position:100% 100%}
+#world.festa.freeze .bubble{background:#e4f7ff}
+#world.festa.freeze #lili2d::before,#world.festa.freeze #lili2d::after{content:"";position:absolute;width:7.8%;height:6.4%;background:linear-gradient(#e6a37b,#efb48c);border-radius:48%;box-shadow:inset 0 -2px #64352d;opacity:0;transform-origin:center bottom;animation:piscaEstatua 1.65s ease-in-out infinite}
+#world.festa.freeze #lili2d::before{left:41.4%;top:29.15%}
+#world.festa.freeze #lili2d::after{left:55.1%;top:28.4%}
+@keyframes piscaEstatua{0%,39%,54%,100%{opacity:0;transform:scaleY(.12)}45%,49%{opacity:1;transform:scaleY(1)}}
+@keyframes liliSway{to{transform:translateX(-50%) rotate(-1.5deg)}}
 .modelada #lili{opacity:0;filter:none}
 .modelada #lili *{animation:none!important}
 #ritmo{font:inherit;border:none;background:#efe8ff;border-radius:12px;padding:.53em;color:var(--violet)}
@@ -76,12 +95,27 @@ h1 b{color:var(--violet);font-weight:800}
 .card svg{width:76%;transition:transform .25s}
 .card:hover svg{transform:scale(1.065) rotate(-4deg)}
 #startRainbow{grid-column:1/-1;background:#f1eaff;color:#573394;box-shadow:0 .22em #cab4eb}
+#startFesta{grid-column:1/-1;background:#fff2d6;color:#754325;box-shadow:0 .22em #e6be79}
+#startPicnic{grid-column:1/-1;background:#e2f7d9;color:#285237;box-shadow:0 .22em #a5cea0}
+#picnicScene{border-radius:1.75em;padding:.9em;background:repeating-conic-gradient(#f5d5de 0% 25%,#fff8ee 0% 50%) 0 0/3.2em 3.2em;box-shadow:0 .28em #85504e44;border:.2em solid #fff8ee}
+#picnicPlaces{display:flex;gap:.55em;justify-content:center;margin:.2em 0;padding:0;list-style:none}
+#picnicPlaces li{display:grid;place-items:center;width:2.25em;height:2.25em;border-radius:50%;border:.09em dashed #905c80;background:#fffaf6;color:#674762;font:800 2.45em/1 Baloo,system-ui;transition:transform .18s}
+#picnicPlaces li.found{background:#fdf1d4;border-style:solid}
+#picnicPlaces li.counting{background:#f9d052;color:#4e3315;border-style:solid;transform:scale(1.12);box-shadow:0 .11em #bc833a}
+#picnicProgress{display:inline-block;margin-top:.4em;padding:.18em .55em;border-radius:2em;background:#fffaf6;color:#573952;font-weight:900}
+#picnicActions:not(:empty){margin-top:.6em}
+.linked #picnicActions,html[data-tv] #picnicActions{display:none}
 #rainbowScene{background:#fffdf5;border-radius:1.8em;padding:.65em 1em .85em;box-shadow:0 .26em #63658f20}
 #rainbowArt{position:relative;width:100%;max-width:21em;margin:0 auto}
 #rainbowArt:before{content:"";display:block;padding-top:52%}
 .rainbow-band{position:absolute;left:var(--inset);right:var(--inset);top:calc(var(--inset) * 1.9);bottom:4%;border:clamp(4px,.6em,12px) solid var(--band);border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0;transition:border-color .4s}
 .rainbow-band.missing{border-color:#dcd7e6}
 #rainbowProgress{color:#593b87;font-size:.93em;font-weight:900}
+#rainbowGesture{color:#593b87;font-size:1.08em;font-weight:900;margin-top:.25em}
+#world[data-rainbow-gesture=look] #leftArm{transform:rotate(133deg)}
+#world[data-rainbow-gesture=shine] #leftArm{transform:rotate(112deg)}
+#world[data-rainbow-gesture=shine] #rightArm{animation:none;transform:rotate(-60deg)}
+@media(prefers-reduced-motion:reduce){#world[data-rainbow-gesture] #leftArm,#world[data-rainbow-gesture] #rightArm{transform:none}}
 #rainbowActions:not(:empty){margin-top:.6em}
 .linked #rainbowActions,html[data-tv] #rainbowActions{display:none}
 footer{padding:1em 0 4.5vh;font-size:clamp(15px,1.21vw,24px)}
@@ -233,15 +267,15 @@ html[data-tv] #world #flight{display:none}
 #world.dim{background:linear-gradient(#30214272,#30214272),url("prado.png") center center/cover no-repeat}
 #world .scenery{display:none}
 @media(min-aspect-ratio:6/5){
-  html[data-tv] .linked #world.dancing:not(.rainbow) main{display:flex;width:100vw;max-width:none;height:94vh;align-items:center;justify-content:center;padding:0}
-  html[data-tv] .linked .dancing:not(.rainbow) #friend{width:62vh;transform:translateY(-1.35vh)}
-  html[data-tv] .linked .dancing:not(.rainbow) #panel{position:absolute;top:4vh;right:3vw;width:25vw;font-size:min(1.05vw,1.95vh)}
-  html[data-tv] .linked .dancing:not(.rainbow) .bubble{padding:1.15em .7em;margin:0;background:#fffef7eb;box-shadow:0 .32em 1.15em #493b5822}
-  html[data-tv] .linked .dancing:not(.rainbow) .bubble:before{display:none}
-  html[data-tv] .linked .dancing:not(.rainbow) #panel .bubble h2{font-size:1.47em;color:#604183}
-  html[data-tv] .linked .dancing:not(.rainbow) #panel .bubble p{font-size:1.75em;color:#4d346a}
+  html[data-tv] .linked #world.dancing:not(.rainbow):not(.festa) main{display:flex;width:100vw;max-width:none;height:94vh;align-items:center;justify-content:center;padding:0}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) #friend{width:62vh;transform:translateY(-1.35vh)}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) #panel{position:absolute;top:4vh;right:3vw;width:25vw;font-size:min(1.05vw,1.95vh)}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) .bubble{padding:1.15em .7em;margin:0;background:#fffef7eb;box-shadow:0 .32em 1.15em #493b5822}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) .bubble:before{display:none}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) #panel .bubble h2{font-size:1.47em;color:#604183}
+  html[data-tv] .linked .dancing:not(.rainbow):not(.festa) #panel .bubble p{font-size:1.75em;color:#4d346a}
   html[data-tv] .linked .dancing #game{background:none;box-shadow:none;padding:.3em}
-  html[data-tv] .linked .dancing #meter{display:none}
+  html[data-tv] .linked .dancing:not(.festa) #meter{display:none}
   html[data-tv] .linked .dancing #pulse{height:2.6em;gap:.65em}
   html[data-tv] .linked .dancing #pulse i{width:1.17em;border:.16em solid white;box-shadow:0 .18em .32em #64416140}
   html[data-tv] .linked .freeze #panel .bubble p{color:#8d39c3}
@@ -327,8 +361,9 @@ html[data-tv] #world #flight{display:none}
 </div></header>
 <main>
 <div id="friend"><canvas id="palco3d" hidden aria-hidden="true"></canvas>
+<div id="lili2d" hidden role="img" aria-label="Lili, uma coelhinha de vestido lilás"></div>
 <svg viewBox="0 0 240 180" id="flight" aria-hidden="true"><path d="M5 167Q134 131 83 111C36 100 51 175 147 82" fill="none" stroke="#72b4ce" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="7 11"/><use href="#butter" x="140" y="13" width="76" height="72" transform="rotate(20 179 49)"/></svg>
-<svg id="lili" viewBox="0 0 500 660" aria-label="Lili, uma coelhinha de laço amarelo e vestido lilás" role="img">
+<svg id="lili" viewBox="0 0 500 660" aria-label="Lili, uma coelhinha de vestido lilás" role="img">
 <defs>
  <radialGradient id="fur" cx=".4" cy=".33" r=".7"><stop stop-color="#fff"/><stop offset=".57" stop-color="#fffefa"/><stop offset=".82" stop-color="#fff4ec"/><stop offset=".95" stop-color="#eddadf"/><stop offset="1" stop-color="#e4cdd8"/></radialGradient>
  <radialGradient id="ear" cx=".5" cy=".63" r=".6"><stop stop-color="#ffdad2"/><stop offset=".74" stop-color="#ffb8b5"/><stop offset="1" stop-color="#f998a6"/></radialGradient>
@@ -336,7 +371,6 @@ html[data-tv] #world #flight{display:none}
  <radialGradient id="blush"><stop stop-color="#ff9697"/><stop offset=".6" stop-color="#ffa8a2" stop-opacity=".72"/><stop offset="1" stop-color="#ffb9af" stop-opacity="0"/></radialGradient>
  <radialGradient id="iris" cx=".48" cy=".28" r=".7"><stop stop-color="#281529"/><stop offset=".65" stop-color="#422336"/><stop offset=".88" stop-color="#884938"/><stop offset="1" stop-color="#bf7547"/></radialGradient>
  <radialGradient id="dress" cx=".42" cy=".47" r=".59"><stop stop-color="#c2a6ff"/><stop offset=".65" stop-color="#ae87ed"/><stop offset="1" stop-color="#8252c7"/></radialGradient>
- <radialGradient id="sunny" cx=".42" cy=".24" r=".82"><stop stop-color="#fff79b"/><stop offset=".4" stop-color="#ffdd48"/><stop offset=".8" stop-color="#ffbb1d"/><stop offset="1" stop-color="#f49722"/></radialGradient>
  <g id="eye">
   <ellipse cy="3" rx="31" ry="37" fill="#fff"/>
   <ellipse rx="28" ry="34" fill="url(#iris)" stroke="#492a38" stroke-width="3"/>
@@ -350,7 +384,6 @@ html[data-tv] #world #flight{display:none}
   <path d="M-22 0C-49-78-35-185 0-185S47-80 22 0" fill="url(#ear)"/>
   <path d="M-47-130Q-39-190-12-201" fill="none" stroke="white" stroke-width="8" opacity=".8" stroke-linecap="round"/>
  </g>
- <g id="loop"><path d="M0-9Q81-86 75-15Q92 55 3 12Z" fill="url(#sunny)" stroke="#f2a62c" stroke-width="2"/><path d="M12-4Q60-25 39-8Q20-5 12 3" fill="#e49018" opacity=".64"/><path d="M38-31Q65-50 66-33" stroke="#fff7bb" fill="none" stroke-width="6" stroke-linecap="round"/></g>
  <g id="foot"><ellipse rx="59" ry="36" fill="url(#paws)"/><path d="M-28-6q-10 7-7 18M-11-7q-8 8-6 20" stroke="#eddcd8" stroke-width="4" fill="none" stroke-linecap="round"/></g>
 </defs>
 <ellipse cx="231" cy="626" rx="169" ry="24" fill="#45855c" opacity=".23"/>
@@ -373,7 +406,6 @@ html[data-tv] #world #flight{display:none}
   <use href="#flop" transform="translate(309 229) rotate(16)"/>
   <path d="M235 156C137 156 86 206 72 279C17 379 100 447 235 447S453 379 398 279C384 206 333 156 235 156" fill="url(#fur)" stroke="#e4d4d8" stroke-width="2"/>
   <path d="M184 175Q188 152 165 145Q189 135 208 149Q207 133 195 127Q234 120 247 151Q266 140 276 149L260 170" fill="#fffefa"/>
-  <g transform="translate(346 191) rotate(19)"><use href="#loop"/><use href="#loop" transform="scale(-1 1)"/><rect x="-20" y="-22" width="40" height="44" rx="16" fill="url(#sunny)" stroke="#f7aa22" stroke-width="2"/></g>
   <path d="M131 258Q143 248 157 252M310 252Q324 248 336 258" fill="none" stroke="#b07b66" stroke-linecap="round" stroke-width="6"/>
   <g id="eyes">
    <use href="#eye" x="157" y="308"/><use href="#eye" x="313" y="308"/>
@@ -402,6 +434,8 @@ html[data-tv] #world #flight{display:none}
 <button class="card" id="show"><svg viewBox="0 0 220 155"><use href="#fruit"/></svg>Mostra pra mim</button>
 <button class="card" id="count"><svg viewBox="0 0 220 155"><use href="#blocks"/></svg>Conta comigo</button>
 <button class="card" id="startRainbow">O arco-íris que perdeu as cores</button>
+<button class="card" id="startFesta">A festa das estátuas</button>
+<button class="card" id="startPicnic">O piquenique dos três</button>
 </div>
 <div id="rainbowScene" hidden>
 <div id="rainbowArt" aria-hidden="true">
@@ -414,7 +448,13 @@ html[data-tv] #world #flight{display:none}
 <i class="rainbow-band" style="--inset:30%;--band:#9d60d6"></i>
 </div>
 <p id="rainbowProgress"></p>
+<p id="rainbowGesture" hidden></p>
 <div class="row" id="rainbowActions"></div>
+</div>
+<div id="picnicScene" hidden>
+<ol id="picnicPlaces" aria-label="Objetos do piquenique"><li>1</li><li>2</li><li>3</li></ol>
+<p id="picnicProgress"></p>
+<div class="row" id="picnicActions"></div>
 </div>
 <div id="game" class="box" hidden>
 <div id="mirror" hidden><video muted playsinline autoplay></video><div id="target"></div></div>
@@ -550,6 +590,14 @@ for(let i=0;i<62;i++){
   $('#field').insertAdjacentHTML('beforeend','<use href="#'+(i%3?'tuft':'daisy')+'" color="'+(i%4?'#fff':'#ffb0b4')+'" transform="translate('+x+' '+y+') scale('+(i%3?.3+.14*(i%4):.22+.08*(i%4))+')"/>');
 }
 const directTV=!!document.documentElement.dataset.tv;
+const useLili3D=/(?:^|[?&])visual=3d(?:&|$)/.test(location.search);
+if(!useLili3D){
+  const sprite=new Image();
+  sprite.onload=()=>{$('#lili2d').hidden=false;$('#friend').classList.add('desenhada')};
+  sprite.src='lili-2d-sem-laco.png';
+}
+const festaSprite=new Image();
+festaSprite.src='lili-2d-movimentos.png';
 let tvVoiceKey='';
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...nodes){
   this.textContent='';this.append(...nodes);
@@ -565,10 +613,13 @@ const world=$('#world'),dialog=$('#settings'),video=$('video'),synth=window.spee
 let mode='',phase='home',previous='',answer='',guess='',message='',visited=new Set(),seconds=0,stamp=0;
 const rainbowColors=[
   {color:'azul',title:'Onde está o azul?',clue:'Procure algo azul e mostre para quem está brincando com você.'},
-  {color:'amarelo',title:'Onde está o amarelo?',clue:'Agora procure algo amarelo, da cor do sol no desenho.'},
+  {color:'amarelo',title:'Onde está o amarelo?',clue:'Agora procure algo amarelo, como o sol de um desenho.'},
   {color:'vermelho',title:'Onde está o vermelho?',clue:'Encontre algo vermelho. Pode ser uma roupa, um livro ou um brinquedo.'}
 ];
 let rainbow, rainbowRun=0;
+const singingRainbow=()=>mode==='rainbow'&&rainbow.refrain==='playing';
+let picnic,picnicRun=0;
+const singingPicnic=()=>mode==='picnic'&&picnic.playing;
 let voiceWait;
 let stream=null,pending=false,generation=0,busy=false,timer,notice,lastVolume=70,utterance;
 const greeting=$('#speech').innerHTML;
@@ -681,6 +732,8 @@ $('#expand').onclick=async()=>{
 document.onfullscreenchange=()=>$('#expand').ariaLabel=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';
 function instructions(){
   if(phase==='home')return;
+  if(mode==='festa'&&phase==='finale')return ['Festa completa!','Qual foi a sua pose de estátua favorita? Mostre para quem dançou com você.'];
+  if(mode==='festa'&&phase==='end')return ['Até logo!','Obrigada por brincar de estátua comigo!'];
   if(phase==='finale')return ['Que dança linda!', 'Vamos descansar um pouquinho?'];
   const isCount=mode==='count';
   if(phase==='ask')return isCount?['Vamos contar?','Mostre uma, duas ou três peças.']:['Mostra pra mim!','Que cor ou forma você trouxe?'];
@@ -710,19 +763,23 @@ function cameraLabel(){
 }
 function render(read=true){
   clearTimeout(timer);
-  const mission=mode==='rainbow';
-  $('#music').hidden=mission||phase==='pause'||phase==='end';
+  const mission=mode==='rainbow',festa=mode==='festa',isPicnic=mode==='picnic';
+  $('#music').hidden=mission||festa||isPicnic||phase==='pause'||phase==='end';
   $('#listen').hidden=false;dance.hidden=true;
   const home=phase==='home',ask=phase==='ask',done=phase==='end',showVideo=stream&&active();
   world.className=(home?'':'play ')+(phase==='pause'||done?'dim sleep':ask?'point':phase==='answer'?mode==='count'?'count':'win':'');
-  $('#home').hidden=!home;$('#game').hidden=home||mission;
+  delete world.dataset.rainbowGesture;
+  delete world.dataset.festaPose;
+  $('#home').hidden=!home;$('#game').hidden=home||mission||isPicnic;
   $('#rainbowScene').hidden=!mission;
-  $('#session').hidden=!active();$('#camera').hidden=mission||phase==='pause'||done;
+  $('#picnicScene').hidden=!isPicnic;
+  $('#session').hidden=!active();$('#camera').hidden=mission||festa||isPicnic||phase==='pause'||done;
   $('#mirror').hidden=!showVideo;
-  $('#switch').hidden=mission||!active();$('#setCam').hidden=$('#camera').hidden;
+  $('#switch').hidden=mission||festa||isPicnic||!active();$('#setCam').hidden=$('#camera').hidden;
   cameraLabel();
   if(home){$('#speech').innerHTML=greeting;return}
   if(mission){renderRainbow(read);return}
+  if(isPicnic){renderPicnic(read);return}
   const [heading,sub]=instructions();
   $('#speech').innerHTML='<h2>'+heading+'</h2><p>'+sub+'</p>';
   for(const id of ['actions','extra','choiceGrid','corrections','result'])$('#'+id).replaceChildren();
@@ -731,11 +788,16 @@ function render(read=true){
   $('#status').hidden=false;
   let status='';
   $('#game').classList.toggle('empty',phase!=='answer');
-  if(phase==='ask'&&mode==='dance'){danceScreen();return}
+  if(phase==='ask'&&(mode==='dance'||festa)){danceScreen();return}
   if(phase==='finale'){
     world.classList.add('win');
-    add('#actions','Mais uma dança',()=>$('#playlist').showModal(),'primary');
-    add('#actions','Brincar',()=>start('show'));
+    if(festa){
+      add('#actions','Dançar de novo',()=>playSong('festa-estatuas'),'primary');
+      add('#actions','Voltar ao início',homeScreen);
+    }else{
+      add('#actions','Mais uma dança',()=>$('#playlist').showModal(),'primary');
+      add('#actions','Brincar',()=>start('show'));
+    }
   }else if(ask){
     if(stream){
       fit();
@@ -779,11 +841,11 @@ function startRainbow(){
   clearDance();dismiss();stopSpeech();release();
   if(!wasActive)stamp=performance.now();
   mode='rainbow';phase='ask';answer='';
-  rainbow={index:0,found:new Set(),lead:'O vento levou três cores do arco-íris.',complete:false};
+  rainbow={index:0,found:new Set(),lead:'O vento levou três cores do arco-íris.',refrain:'',complete:false};
   rainbowRun++;
   render();
 }
-function rainbowTurn(){return rainbowRun+':'+rainbow.index}
+function rainbowTurn(){return rainbowRun+':'+rainbow.index+(rainbow.refrain?':refrão':'')}
 function finishRainbow(){rainbow.complete=true;finish()}
 function rainbowCommand(action,turn=rainbowTurn()){
   if(phase!=='ask'||turn!==rainbowTurn())return;
@@ -793,17 +855,25 @@ function rainbowCommand(action,turn=rainbowTurn()){
     if(action==='finish')finishRainbow();
     return;
   }
+  if(rainbow.refrain){
+    if(action==='replay')playRefrain();
+    if(action==='next'){
+      clearDance();rainbow.refrain='';rainbow.lead='';rainbow.index++;render();
+    }
+    return;
+  }
   if(action==='wait'){speak(cue.clue);return}
-  if(action!=='found'&&action!=='skip')return;
-  if(action==='found')rainbow.found.add(cue.color);
-  rainbow.lead=action==='found'?cue.color[0].toUpperCase()+cue.color.slice(1)+' voltou!':'Tudo bem, vamos em frente.';
-  rainbow.index++;
-  render();
+  if(action==='found'){
+    rainbow.found.add(cue.color);playRefrain();
+  }else if(action==='skip'){
+    rainbow.lead='Tudo bem, vamos em frente.';rainbow.index++;render();
+  }
 }
 function renderRainbow(read){
   const cue=rainbowColors[rainbow.index],allColors=!cue||rainbow.complete;
   const found=rainbow.found.size;
   const actions=$('#rainbowActions');actions.replaceChildren();
+  $('#rainbowGesture').hidden=true;
   world.classList.add('rainbow');
   document.querySelectorAll('#rainbowArt [data-color]').forEach(band=>{
     band.classList.toggle('missing',!allColors&&!rainbow.found.has(band.dataset.color));
@@ -817,8 +887,14 @@ function renderRainbow(read){
     heading=rainbow.complete?'Missão completa!':'Até logo!';
     caption='Agora que tal desligar a TV e desenhar seu próprio arco-íris?';
     add('#rainbowActions','Voltar ao início',homeScreen,'primary');
+  }else if(rainbow.refrain){
+    heading=cue.color[0].toUpperCase()+cue.color.slice(1)+' voltou!';
+    caption=singingRainbow()?'Cadê a cor? Vamos procurar!':'Vamos cantar de novo?';
+    world.classList.remove('point');$('#listen').hidden=true;
+    add('#rainbowActions','Cantar de novo',()=>rainbowCommand('replay')).hidden=singingRainbow();
+    add('#rainbowActions','Continuar missão',()=>rainbowCommand('next'),'primary');
   }else if(cue){
-    heading=cue.title;caption=rainbow.lead+' '+cue.clue;
+    heading=cue.title;caption=[rainbow.lead,cue.clue].filter(Boolean).join(' ');
     add('#rainbowActions','Achamos',()=>rainbowCommand('found'),'primary');
     add('#rainbowActions','Mais tempo',()=>rainbowCommand('wait'));
     add('#rainbowActions','Pular cor',()=>rainbowCommand('skip'));
@@ -829,7 +905,7 @@ function renderRainbow(read){
     add('#rainbowActions','Finalizar missão',finishRainbow);
   }else{
     heading='O arco-íris voltou!';
-    caption=(found===rainbowColors.length?rainbow.lead:'A imaginação ajudou a pintar as cores que faltaram.')+' Vamos comemorar com dois passinhos?';
+    caption=(found===rainbowColors.length?'':'A imaginação ajudou a pintar as cores que faltaram. ')+'Vamos comemorar com dois passinhos?';
     world.classList.remove('point');world.classList.add('win');
     add('#rainbowActions','Dançar',()=>rainbowCommand('dance'),'primary');
     add('#rainbowActions','Finalizar missão',finishRainbow);
@@ -837,7 +913,90 @@ function renderRainbow(read){
   const title=document.createElement('h2'),line=document.createElement('p');
   title.textContent=heading;line.textContent=caption;
   $('#speech').replaceChildren(title,line);
-  if(read)speak();
+  if(read&&!(phase==='ask'&&rainbow.refrain))speak();
+}
+function startPicnic(){
+  const wasActive=active();
+  clearDance();dismiss();stopSpeech();release();
+  if(!wasActive)stamp=performance.now();
+  mode='picnic';phase='ask';answer='';
+  picnic={found:0,playing:false,beat:-1};picnicRun++;
+  render();
+}
+function picnicTurn(){return picnicRun+':'+picnic.found}
+function picnicCommand(action,turn=picnicTurn()){
+  if(turn!==picnicTurn()||picnic.playing||!['ask','finale'].includes(phase))return;
+  if(action==='sing'&&picnic.found===3){playPicnic();return}
+  if(phase!=='ask'||picnic.found===3)return;
+  if(action==='wait'){speak();return}
+  if(action==='found'){picnic.found++;render()}
+}
+function renderPicnic(read){
+  const actions=$('#picnicActions');actions.replaceChildren();
+  document.querySelectorAll('#picnicPlaces li').forEach((place,i)=>{
+    place.classList.toggle('found',i<picnic.found);
+    place.classList.remove('counting');
+  });
+  $('#picnicProgress').textContent=picnic.found+' de 3 objetos';
+  let heading,caption;
+  if(phase==='pause'){
+    heading='Piquenique em pausa';caption='A Lili espera aqui.';
+    add('#picnicActions','Continuar',resumeGame,'primary');
+    add('#picnicActions','Encerrar',finish);
+  }else if(phase==='end'){
+    heading='Até logo!';caption='Vamos guardar o que encontramos?';
+    add('#picnicActions','Voltar ao início',homeScreen,'primary');
+  }else if(phase==='finale'){
+    heading='Três no piquenique!';caption='Que tal contar mais uma vez, apontando para cada objeto?';
+    add('#picnicActions','Contar de novo',()=>picnicCommand('sing'),'primary');
+  }else if(picnic.playing){
+    heading='Vamos contar juntos!';caption='Prepare o dedo para apontar.';
+    $('#listen').hidden=true;
+    picnic.beat=-1;
+  }else if(picnic.found===3){
+    heading='Tudo pronto para contar!';caption='Coloque os três objetos lado a lado. Aponte para um de cada vez comigo.';
+    add('#picnicActions','Cantar e contar',()=>picnicCommand('sing'),'primary');
+  }else{
+    heading='O piquenique dos três';
+    caption=['Encontre três coisas na sala, uma de cada vez, e traga para perto de você.',
+      'Já temos um objeto! Procure mais um.', 'Já temos dois objetos! Falta só mais um.'][picnic.found];
+    add('#picnicActions','Achamos um objeto',()=>picnicCommand('found'),'primary');
+    add('#picnicActions','Repetir pedido',()=>picnicCommand('wait'));
+  }
+  const title=document.createElement('h2'),line=document.createElement('p');
+  title.textContent=heading;line.textContent=caption;
+  $('#speech').replaceChildren(title,line);
+  if(read&&!singingPicnic())speak();
+}
+function animatePicnic(){
+  if(!singingPicnic()||phase!=='ask'||player.paused)return;
+  // No MP3 são dois tempos de introdução e três voltas de 16 tempos a 90 BPM.
+  const beat=Math.floor(player.currentTime*90/60-2);
+  const count=beat<0?-1:beat>=48?3:Math.floor((beat%16)/4);
+  if(picnic.beat!==count){
+    picnic.beat=count;
+    $('#speech p').textContent=['Um! Aponte para o primeiro.','Dois! Aponte para o segundo.',
+      'Três! Aponte para o terceiro.','Três no piquenique!'][count]||'Prepare o dedo para apontar.';
+    document.querySelectorAll('#picnicPlaces li').forEach((place,i)=>place.classList.toggle('counting',i===count));
+    world.classList.toggle('win',count===3);
+  }
+  frame=requestAnimationFrame(animatePicnic);
+}
+function playPicnic(){
+  stopSpeech();clearDance();message='';phase='ask';picnic.playing=true;
+  player.src=(directTV?'/':'')+'musicas/piquenique.mp3';
+  render(false);resumePicnic();
+}
+function endPicnic(error=false){
+  holdDance();picnic.playing=false;
+  if(error){message='A música não tocou. Toque em Cantar e contar para tentar novamente.';notify(message)}
+  else phase='finale';
+  render(!error);
+}
+function resumePicnic(){
+  player.play().catch(error=>{
+    if(error.name!=='AbortError'&&singingPicnic()&&phase==='ask')endPicnic(true);
+  });
 }
 function start(next,read=true){
   clearDance();stopSpeech();
@@ -863,7 +1022,10 @@ function pause(read=true){
   holdDance();previous=phase;dismiss();stopSpeech();release();phase='pause';render(read);
 }
 function finish(){
-  clearDance();dismiss();release();phase='end';render();
+  clearDance();dismiss();release();phase='end';
+  if(mode==='rainbow')rainbow.refrain='';
+  if(mode==='picnic')picnic.playing=false;
+  render();
 }
 function checkTime(){
   if(!active())return;
@@ -873,6 +1035,8 @@ function checkTime(){
 setInterval(checkTime,500);
 $('#show').onclick=()=>start('show');$('#count').onclick=()=>start('count');
 $('#startRainbow').onclick=startRainbow;
+$('#startFesta').onclick=()=>playSong('festa-estatuas');
+$('#startPicnic').onclick=startPicnic;
 $('#pause').onclick=()=>pause();$('#end').onclick=finish;
 $('#brand').onclick=()=>active()?finish():phase==='pause'?finish():homeScreen();
 $('#adult').onclick=()=>{
@@ -892,7 +1056,7 @@ document.addEventListener('keydown',e=>{
 });
 // Não há captura até a autorização explícita. Uma permissão tardia não reabre a câmera.
 function camera(){
-  if(directTV||mode==='rainbow')return;
+  if(directTV||mode==='rainbow'||mode==='festa'||mode==='picnic')return;
   dialog.close();
   if(stream||pending){release();render(false);return}
   $('#permission').showModal();
@@ -961,7 +1125,8 @@ const cuesAudio={"passinhos":[[0.0,1.99],[4.0,1.96],[8.0,1.54],[16.0,1.28],[20.0
 const songs={
   passinhos:{title:'Dois passinhos',bpm:104,meter:4,cues:['Pro lado de cá!','Pro lado de lá!','Vamos juntos!']},
   balanco:{title:'Valsa da nuvem',bpm:78,meter:3,cues:['Bem devagar…','Balance os braços!','Como uma nuvem!']},
-  estatua:{title:'Dança da estátua',bpm:112,meter:4,cues:['Dança comigo!','Mãos lá em cima!','Mais uma vez!']}
+  estatua:{title:'Dança da estátua',bpm:112,meter:4,cues:['Dança comigo!','Mãos lá em cima!','Mais uma vez!']},
+  'festa-estatuas':{title:'A festa das estátuas',bpm:108,meter:4}
 };
 let track='',frame=0,lastBeat=-1;
 const player=directTV?$('#filme'):new Audio(),dance=$('#dance'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -970,6 +1135,11 @@ function animateDance(){
   if(!track||phase!=='ask')return;
   const {meter,bpm,cues}=songs[track];
   const clock=player.currentTime*bpm/60,beat=Math.floor(clock),bar=Math.floor(clock/meter);
+  if(mode==='festa'){
+    animateParty(clock);
+    if(!player.paused)frame=requestAnimationFrame(animateDance);
+    return;
+  }
   const freeze=track==='estatua'&&bar%4===3;
   world.classList.toggle('freeze',freeze);
   world.classList.toggle('guide',!freeze&&cuesAudio[track].some(([at,len])=>clock>=at&&clock<at+len*bpm/60));
@@ -1000,6 +1170,30 @@ function animateDance(){
   }
   if(!player.paused)frame=requestAnimationFrame(animateDance);
 }
+function animateParty(clock){
+  // Dois tempos de abertura, três rodadas de vinte, com silêncio a partir do 14º tempo.
+  const time=clock-2,step=time%20;
+  let label='Prepare as mãos!',pose='',hint='',freeze=false;
+  if(time>=60){label='Que festa linda!'}
+  else if(time>=0){
+    if(step<4){label='Palma, palma!';pose=step%2<.8?'palmas':''}
+    else if(step<8){label='Mãos lá no alto!';pose='alto'}
+    else if(step<12){
+      label='Vira e volta devagar!';hint='Pode girar só as mãos';
+      const turn=step-8;
+      const profile=Math.floor(time/20)%2===0?'perfil':'perfil-esquerdo';
+      pose=turn<.45||turn>=3.55?'':turn<1.45||turn>=2.55?profile:'costas';
+    }else{label='Estátua!';pose='alto';freeze=step>=14;hint=freeze?'A música parou':'Prepare sua pose'}
+  }
+  const caption=$('#speech p'),meter=$('#meter');
+  if(caption.textContent!==label)caption.textContent=label;
+  if(meter.textContent!==hint)meter.textContent=hint;
+  world.classList.toggle('freeze',freeze);
+  if(reduced.matches&&pose!=='alto')pose='';
+  if(!festaSprite.naturalWidth&&pose!=='alto')pose='';
+  if(world.dataset.festaPose!==pose)world.dataset.festaPose=pose;
+  [...$('#pulse').children].forEach((dot,i)=>dot.classList.toggle('lit',!freeze&&Math.floor(clock)%4===i));
+}
 function holdDance(){
   player.pause();cancelAnimationFrame(frame);
 }
@@ -1009,23 +1203,27 @@ function clearDance(){
 }
 function danceScreen(){
   const song=songs[track];
-  world.className='play dancing';
+  world.className=mode==='festa'?'play dancing festa':'play dancing';
   $('#speech').innerHTML='<h2>'+song.title+'</h2><p>Vamos dançar?</p>';
   $('#pulse').innerHTML='<i></i>'.repeat(song.meter);
   dance.hidden=false;$('#manual').hidden=true;$('#status').hidden=true;
   $('#result').hidden=true;$('#listen').hidden=true;
-  add('#actions','Outra música',()=>$('#playlist').showModal());
-  add('#actions','Parar música',()=>start('show',false));
+  if(mode==='festa')add('#actions','Recomeçar',()=>playSong(track));
+  else{
+    add('#actions','Outra música',()=>$('#playlist').showModal());
+    add('#actions','Parar música',()=>start('show',false));
+  }
   lastBeat=-1;cancelAnimationFrame(frame);animateDance();
 }
 function playSong(name,inRainbow=false){
   if(!Object.hasOwn(songs,name)||phase==='end'||phase==='pause')return;
   $('#playlist').close();stopSpeech();clearDance();invalidate();
   if(!active())stamp=performance.now();
-  if(!inRainbow){mode='dance';visited.add(mode)}
+  if(!inRainbow){mode=name==='festa-estatuas'?'festa':'dance';visited.add(mode)}
+  if(mode==='festa')release();
   phase='ask';answer='';track=name;
   player.volume=Number($('#volume').value)/100;
-  const film=directTV&&!inRainbow&&!reduced.matches&&!!player.canPlayType('video/mp4');
+  const film=useLili3D&&directTV&&mode==='dance'&&!reduced.matches&&!!player.canPlayType('video/mp4');
   player.classList.toggle('exibir',film);
   player.src=film?'/dancas/'+name+'.mp4':(directTV?'/':'')+'musicas/'+name+'.mp3';
   render(false);resumeSong();
@@ -1043,7 +1241,45 @@ function rainbowDanceUnavailable(){
   message='A música não tocou. Você pode finalizar a missão.';
   notify(message);
 }
+// Os tempos seguem a introdução e os compassos de musicas/refrao.py.
+function animateRefrain(){
+  if(!singingRainbow()||phase!=='ask'||player.paused)return;
+  const beat=player.currentTime*108/60-2;
+  const pulse=Math.max(0,beat)%16;
+  const gesture=beat<0||beat>=48?'':pulse<8?'look':'shine';
+  const hint=$('#rainbowGesture');
+  if(world.dataset.rainbowGesture!==gesture){
+    world.dataset.rainbowGesture=gesture;
+    hint.hidden=!gesture;
+    hint.textContent=gesture==='look'?'Mão na testa':'Mãos lá no alto';
+    const color=rainbowColors[rainbow.index].color;
+    const line=gesture==='shine'?color[0].toUpperCase()+color.slice(1)+' voltou! Faz a cor brilhar!':'Cadê a cor? Vamos procurar!';
+    $('#speech p').textContent=line;
+  }
+  world.classList.toggle('guide',!!gesture&&pulse%4<3.5);
+  frame=requestAnimationFrame(animateRefrain);
+}
+function playRefrain(){
+  stopSpeech();clearDance();message='';rainbow.refrain='playing';
+  const color=rainbowColors[rainbow.index].color;
+  player.src=(directTV?'/':'')+'musicas/refrao-'+color+'.mp3';
+  render(false);resumeRefrain();
+}
+function endRefrain(error=false){
+  holdDance();rainbow.refrain='ready';render(false);
+  if(error){message='O refrão não tocou. Tente cantar de novo ou continue a missão.';notify(message)}
+}
+function resumeRefrain(){
+  player.play().catch(error=>{
+    if(error.name!=='AbortError'&&singingRainbow()&&phase==='ask')endRefrain(true);
+  });
+}
 player.onerror=()=>{
+  if(singingPicnic()){if(phase==='ask')endPicnic(true);return}
+  if(singingRainbow()){
+    if(phase==='ask')endRefrain(true);
+    return;
+  }
   if(!track||audioOnly())return;
   if(mode==='rainbow')rainbowDanceUnavailable();
   else notify('Não foi possível carregar a música.');
@@ -1058,18 +1294,24 @@ function resumeSong(){
     }
   });
 }
-player.onplaying=()=>{cancelAnimationFrame(frame);animateDance()};
+player.onplaying=()=>{
+  cancelAnimationFrame(frame);
+  if(singingPicnic())animatePicnic();else if(singingRainbow())animateRefrain();else animateDance();
+};
 player.onended=()=>{
-  if(!track||phase!=='ask')return;
+  if(phase!=='ask')return;
+  if(singingPicnic()){endPicnic();return}
+  if(singingRainbow()){endRefrain();return}
+  if(!track)return;
   if(mode==='rainbow'){finishRainbow();return}
   clearDance();phase='finale';render();
 };
 $('#music').onclick=()=>$('#playlist').showModal();
 $('#closeMusic').onclick=()=>$('#playlist').close();
-for(const [key,song] of Object.entries(songs))add('#tracks','♫ '+song.title,()=>playSong(key));
+for(const [key,song] of Object.entries(songs))if(key!=='festa-estatuas')add('#tracks','♫ '+song.title,()=>playSong(key));
 function resumeGame(){
   stopSpeech();phase=previous;stamp=performance.now();render(!track&&mode!=='dance');
-  if(track)resumeSong();
+  if(singingPicnic())resumePicnic();else if(singingRainbow())resumeRefrain();else if(track)resumeSong();
 }
 
 voiceLabel();volume(70);render(false);
@@ -1089,10 +1331,11 @@ pairButton.hidden=!roomMode;
 function publish(ack=0,warning=''){
   if(!paired||!remote||remote.readyState!==1)return;
   const mission=mode==='rainbow'?{
-    turn:rainbowTurn(),color:rainbowColors[rainbow.index]?.color||'',found:rainbow.found.size,total:rainbowColors.length,complete:rainbow.complete
+    turn:rainbowTurn(),color:rainbowColors[rainbow.index]?.color||'',refrain:rainbow.refrain,complete:rainbow.complete
   }:null;
   const snapshot=JSON.stringify({type:'state',direct:directTV,videoPending:$('#youtube').open,ritmo:$('#ritmo').value,systemVoice:!!localVoice(),mode,phase,track,neural:neuralAvailable,voice:$('#voiceChoice').value,answer:phase==='answer'?answer:'',
     title:words(),seconds:Math.floor(seconds),camera:!!stream,volume:+$('#volume').value,mission,
+    picnic:mode==='picnic'?{turn:picnicTurn(),found:picnic.found,playing:picnic.playing}:null,
     guess,busy,feedback:busy?'Olhando…':message,
     warning:warning||(document.hidden?'Volte à janela da Lili.':!neuralOn()&&!localVoice()?'Sem voz local pt-BR. Confira o áudio no Mac.':'')});
   if(ack||sent!==snapshot)remote.send(JSON.stringify({...JSON.parse(snapshot),ack}));
@@ -1239,6 +1482,12 @@ function applyCommand(action,value){
   if(action==='mute')return $('#mute').click();
   if(action==='volume'&&/^([0-9]{1,2}|100)$/.test(value))return volume(Number(value));
   if(document.hidden||document.querySelector('dialog[open]'))return 'Volte à Lili e feche a janela de ajustes.';
+  if(mode==='picnic'){
+    if(phase==='pause'&&action==='resume')return resumeGame();
+    if(phase==='end'&&action==='home')return homeScreen();
+    if(action.startsWith('picnic:'))return picnicCommand(action.slice(7),value);
+    return;
+  }
   if(mode==='rainbow'){
     if(phase==='pause'&&action==='resume')return resumeGame();
     if(phase==='end'&&action==='home')return homeScreen();
@@ -1246,6 +1495,8 @@ function applyCommand(action,value){
     return;
   }
   if(action==='rainbowStart'&&(phase==='home'||active()))return startRainbow();
+  if(action==='picnicStart'&&(phase==='home'||active()))return startPicnic();
+  if(action==='repeat'&&mode==='festa'&&phase==='finale')return playSong('festa-estatuas');
   if(action==='clipe')return showClip(value);
   if(action==='ritmo')return changePace(value);
   if(action==='voice'&&neuralAvailable&&['system','neural'].includes(value)){

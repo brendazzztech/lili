@@ -96,9 +96,9 @@ function serve(bindIP,isLocal,secure=false){
         res.writeHead(404);res.end();return;
       }
       if(page==='/favicon.ico'){res.writeHead(204);res.end();return}
-      if(page==='/prado.png'){
+      if(page==='/prado.png'||/^\/lili-2d(?:-festa(?:-sem-laco)?|-sem-laco|-movimentos)?\.png$/.test(page)){
         res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, max-age=3600'});
-        return fs.createReadStream(__dirname+'/prado.png').pipe(res);
+        return fs.createReadStream(__dirname+page).pipe(res);
       }
       if(page==='/lili3d.js'||page==='/node_modules/three/build/three.min.js'){
         res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-cache'});
@@ -110,7 +110,7 @@ function serve(bindIP,isLocal,secure=false){
         }
         return neural.request(req,res);
       }
-      if(pageRequest && /^\/(?:musicas\/(?:passinhos|balanco|estatua)\.mp3|dancas\/(?:passinhos|balanco|estatua)\.mp4)$/.test(req.url)){
+      if(pageRequest && /^\/(?:musicas\/(?:passinhos|balanco|estatua|festa-estatuas|piquenique|refrao-(?:azul|amarelo|vermelho))\.mp3|dancas\/(?:passinhos|balanco|estatua)\.mp4)$/.test(req.url)){
         const file=__dirname+req.url;
         if(!fs.existsSync(file)){res.writeHead(404);res.end();return}
         const size=fs.statSync(file).size;

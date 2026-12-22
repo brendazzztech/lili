@@ -8,11 +8,29 @@
 4. [Seguro] Teste **Maçã**, **Conta comigo** e **Dança da estátua**. Se faltar som, confira o volume da TV e do controle. Para reconectar outro aparelho, use OK na TV e **Trocar celular**. [Provável] Para o primeiro ensaio, teste sozinho antes de chamar as crianças.
 5. [Seguro] **Encerrar** termina a brincadeira e mantém o pareamento. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, use `Fechar Lili.command` ou Control+C no Terminal da sala. A sala fecha após duas horas sem comandos.
 
+## Missões da Lili na TV
+
+[Seguro] A sala abre com a Lili em 2D. O refrão alterna entre a pose de procurar e a pose de braços abertos. Para comparar com o modelo anterior, acrescente `?visual=3d` ao endereço da tela.
+
+1. [Seguro] No controle do celular, toque em **O arco-íris que perdeu as cores**. A Lili pede que a criança procure um objeto azul, um amarelo e um vermelho, uma cor por vez.
+2. [Seguro] Toque em **Achamos** para devolver a cor ao arco-íris. A Lili canta três voltas do refrão e mostra dois gestos para imitar. Use **Cantar de novo** ao fim da faixa ou **Continuar missão** para passar à próxima pista. **Mais tempo** repete a pista e **Pular cor** avança sem cantar nem marcar a cor como encontrada. A missão usa botões, sem câmera ou microfone, e segue o limite de cinco minutos ativos da sala.
+3. [Seguro] Depois das três pistas, toque em **Dançar com a Lili** para ouvir **Dois passinhos** com o arco-íris na tela. Ao fim da música, a Lili convida a família a desenhar fora da TV. **Finalizar missão** permite ir direto a esse convite. **Pausar** congela a contagem e a música até o adulto tocar em **Continuar**.
+
+[Seguro] Para repetir o ensaio automatizado usando a sala na porta 8732 e as dependências de teste descritas abaixo, execute `node testes/arco-iris.cjs`.
+
+## A festa das estátuas
+
+[Seguro] No celular, abra **Missões da Lili → A festa das estátuas**. A canção passa três vezes pelos mesmos gestos. A Lili bate palmas, levanta as mãos, faz meia-volta e retorna de frente. A criança pode imitar o giro com as mãos. Quando a música silencia, a Lili congela e só pisca os olhos. **Pausar** guarda o ponto da faixa e **Dançar de novo** reinicia a missão.
+
+## O piquenique dos três
+
+[Seguro] No celular, escolha **O piquenique dos três**. Confirme **Achamos um objeto** uma vez para cada objeto que a criança trouxer. Ponham os três lado a lado e toque em **Cantar e contar**. A toalha na TV destaca um número por vez em três voltas da contagem. No fim, **Contar de novo** repete a música com os mesmos objetos.
+
 ## A Lili em 3D e o ritmo da voz
 
 [Seguro] A personagem em `lili3d.js` usa Three.js, articulações, pelagem desenhada em 3D e luzes sobre um fundo estático gerado para o projeto. A tela mantém a ilustração original como alternativa quando o aparelho não oferece WebGL.
 
-[Seguro] A TV reproduz os filmes locais em HD a 24 quadros por segundo para não precisar calcular cada fio de pelo durante a dança. No Mac, a coreografia usa o relógio do áudio e o modelo ao vivo. Se a TV não aceitar MP4, o protótipo tenta o MP3 com a animação do navegador. A preferência de redução de movimento desativa o filme e a dança ampla.
+[Seguro] Ao selecionar `?visual=3d`, a TV pode reproduzir os filmes locais em HD a 24 quadros por segundo para não precisar calcular cada fio de pelo durante a dança. No Mac, a coreografia usa o relógio do áudio e o modelo ao vivo. A versão 2D dança com o MP3 e a ilustração na tela. A preferência de redução de movimento desativa o filme e a dança ampla.
 
 - [Seguro] [Dança da estátua](dancas/estatua.mp4) tem três pausas. É uma composição curta da Lili.
 - [Seguro] [Dois passinhos](dancas/passinhos.mp4) alterna passos laterais.

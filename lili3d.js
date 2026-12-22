@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const T=window.THREE;
-if(!T)return;
+if(!T||(typeof useLili3D!=='undefined'&&!useLili3D))return;
 const pi=Math.PI,sin=Math.sin,cos=Math.cos;
 const canvas=document.getElementById('palco3d'),box=canvas.parentElement;
 let render;
@@ -41,10 +41,10 @@ function bend(geometry,fn){
   return geometry;
 }
 // Luz de frente, preenchimento quente e contorno frio.
-add(scene,new T.HemisphereLight(0xfff7ff,0xffdbd3,1.81));
-add(scene,new T.DirectionalLight(0xffeddc,1.84),-4,7,5);
+add(scene,new T.HemisphereLight(0xfff7ff,0xffdfd3,1.75));
+add(scene,new T.DirectionalLight(0xffeddc,1.67),-4,7,5);
 add(scene,new T.DirectionalLight(0xd4e6ff,.75),4,2,3);
-add(scene,new T.DirectionalLight(0xffebbf,3.9),-3,4,-4);
+add(scene,new T.DirectionalLight(0xffebbf,3.21),-3,4,-4);
 const shadowTex=document.createElement('canvas');
 shadowTex.width=256;shadowTex.height=128;
 const sc=shadowTex.getContext('2d');
@@ -116,52 +116,136 @@ function plush(base,count,len,kind='body'){
 
 const hips=joint(scene,'Quadril',0,1,0),body=joint(hips,'Tronco',0,0,0);
 const head=joint(body,'Pescoço',0,1.23,0),face=joint(head,'Cabeça',0,1.27,0);
-const ears=[],eyes=[],lids=[],arms=[],legs=[];
-// A largura maior na altura das bochechas dá à cabeça o perfil da Lili.
-const skull=bend(new T.SphereGeometry(1,112,76),(x,y,z)=>[x*1.705*(1-.167*y),1.40*y,z*1.22*(1-.09*y)]);
+const ears=[],eyes=[],lids=[],arms=[],legs=[],brows=[],gazes=[];
+const cocoa=mat(0x3a1c2b),cinnamon=mat(0x855042),vanilla=mat(0xfffcf3,.014);
+// Curvatura da testa, órbitas rebaixadas e volume das maçãs do rosto.
+const gauss=(x,y,w,h)=>Math.exp(-((x/w)**2+(y/h)**2));
+function cheek(y){return 1.56*(1-.095*y+.107*gauss(y+.32,0,.34,1))}
+function relief(x,y){
+  x=Math.abs(x);
+  return .135*gauss(x,y+.38,.48,.37)+.11*gauss(x-.93,y+.46,.4,.32)
+    -.112*gauss(x-.69,y-.01,.48,.46)+.043*gauss(x-.67,y-.54,.51,.14);
+}
+function skin(x,y){
+  const v=y/1.385;
+  return 1.23*(1-.1*v)*Math.sqrt(Math.max(0,1-v*v-(x/cheek(v))**2))+relief(x,y);
+}
+const skull=bend(new T.SphereGeometry(1,128,88),(x,y,z)=>{
+  const xx=x*cheek(y),yy=y*1.385;
+  return [xx,yy,z*1.23*(1-.1*y)+(z>0?relief(xx,yy)*Math.min(1,3*z):0)];
+});
 const colors=[],pos=skull.attributes.position;
 for(let i=0;i<pos.count;i++){
   const x=Math.abs(pos.getX(i)),y=pos.getY(i),z=pos.getZ(i);
-  const flush=z<0?0:Math.exp(-(((x-1.1)/.30)**2+((y+.45)/.198)**2));
-  const c=new T.Color(0xfffaf1).lerp(new T.Color(0xff898f),Math.min(.81,flush*1.05));
+  const c=new T.Color(0xfff8ec);
+  if(z>0){
+    c.lerp(new T.Color(0xd49c86),.7*gauss(x-.67,y-.14,.47,.407))
+     .lerp(new T.Color(0xff9892),.66*gauss(x-1.04,y+.405,.333,.207))
+     .lerp(new T.Color(0xfffffc),.94*gauss(x,y+.55,.69,.506));
+  }
   colors.push(c.r,c.g,c.b);
 }
 skull.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-const headMesh=mesh(face,skull,new T.MeshPhongMaterial({vertexColors:true,specular:0x030201}));
-plush(headMesh,106000,.101,'head');
-function skin(x,y){
-  const v=y/1.40;
-  return 1.22*(1-.09*v)*Math.sqrt(Math.max(0,1-v*v-(x/(1.705*(1-.167*v)))**2));
+plush(mesh(face,skull,new T.MeshPhongMaterial({vertexColors:true,specular:0x030201})),116000,.088,'head');
+// A íris é uma calota com pigmentos radiais, reflexo do céu e anel cor de mel.
+const irisMap=document.createElement('canvas');
+irisMap.width=irisMap.height=320;
+const paintIris=irisMap.getContext('2d');
+const irisGradient=paintIris.createRadialGradient(160,160,0,160,160,160);
+for(const [at,color] of [[0,'#371825'],[.49,'#40212a'],[.61,'#743728'],[.76,'#c27738'],[.86,'#99502a'],[.93,'#492030'],[1,'#2a1427']])irisGradient.addColorStop(at,color);
+paintIris.fillStyle=irisGradient;paintIris.fillRect(0,0,320,320);
+for(let j=0;j<440;j++){
+  const a=rand()*pi*2,r=77+rand()*32,r2=r+11+rand()*32;
+  paintIris.strokeStyle=j%3?'rgba(255,216,108,.18)':'rgba(51,14,28,.35)';
+  paintIris.lineWidth=rand()*2;
+  paintIris.beginPath();paintIris.moveTo(160+r*cos(a),160+r*sin(a));
+  paintIris.lineTo(160+r2*cos(a+.033),160+r2*sin(a+.033));paintIris.stroke();
 }
+const shadeIris=paintIris.createLinearGradient(0,0,0,300);
+shadeIris.addColorStop(0,'rgba(19,8,35,.97)');shadeIris.addColorStop(.56,'rgba(38,9,22,.33)');shadeIris.addColorStop(1,'rgba(255,205,87,.28)');
+paintIris.fillStyle=shadeIris;paintIris.fillRect(0,0,320,320);
+const irTex=new T.CanvasTexture(irisMap);irTex.colorSpace=T.SRGBColorSpace;
+const irisMat=new T.MeshBasicMaterial({map:irTex});
+const lens=new T.RingGeometry(0,1,64,10);
+const lensP=lens.attributes.position;
+for(let i=0;i<lensP.count;i++){
+  const r=Math.hypot(lensP.getX(i),lensP.getY(i));
+  lensP.setZ(i,.028-.071*r*r);
+}
+const sky=plain(0xe5f8ff);
+const pupilMat=new T.MeshPhongMaterial({color:0x1e1222,shininess:68,specular:0x3b3549});
 for(const s of [-1,1]){
-  const ear=joint(face,'Orelha '+s,s*.66,.89,-.19);ears.push(ear);
-  plush(oval(ear,milk,0,.82,0,.465,1.39,.295),16400,.078,'ear');
-  plush(oval(ear,mat(0xffa7aa),0,.91,.15,.314,1.085,.202),5000,.035,'ear');
-  const eye=joint(face,'Olho '+s,s*.691,-.052,skin(.691,-.052)+.038);
-  eye.rotation.y=s*.285;eye.scale.x=1.115;
-  eyes.push(eye);
-  oval(eye,plum,0,.027,-.009,.304,.367,.109);
-  oval(eye,cream,0,-.018,0,.296,.361,.112);
-  oval(eye,amber,0,-.003,.032,.265,.324,.126);
-  oval(eye,dark,0,.038,.072,.255,.296,.124);
-  oval(eye,spark,-.075,.152,.18,.075,.088,.036);
-  oval(eye,spark,.108,-.07,.18,.038);
-  oval(eye,spark,.011,.199,.178,.023);
-  line(eye,plum,.023,[[s*.246,.12,.04],[s*.312,.176,.022],[s*.324,.216,.01]]);
-  line(eye,plum,.032,[[s*.22,.07,.04],[s*.316,.107,.029],[s*.366,.171,.01]]);
-  const lid=joint(face,'Pálpebra '+s,s*.72,-.05,skin(.72,-.05)+.075);lids.push(lid);
-  lid.rotation.y=s*.335;
-  line(lid,plum,.042,[[-.25,.02,-.02],[0,-.09,.01],[.25,.02,-.02]]);
-  line(face,brown,.031,[[s*.54,.5,skin(.54,.5)+.043],[s*.68,.538,skin(.68,.538)+.043],[s*.806,.5,skin(.806,.5)+.043]]);
-  for(const [x,y,r] of [[1.13,-.40,.035],[1.026,-.36,.023]])oval(face,spark,s*x,y,skin(x,y)+.009,r);
+  const ear=joint(face,'Orelha '+s,s*.61,.91,-.21);ears.push(ear);
+  // A curvatura da borda envolve a concha rosada e deixa a ponta afilada.
+  const shell=bend(new T.SphereGeometry(1,48,42),(x,y,z)=>[
+    x*(1-.13*y)+s*.16*y*y,y,z-.25*Math.max(0,y)**2
+  ]);
+  plush(oval(ear,milk,0,.82,0,.435,1.418,.292,shell),15900,.072,'ear');
+  const inset=bend(new T.SphereGeometry(1,44,36),(x,y,z)=>[
+    x*(1-.11*y)+s*.177*y*y,y,.39*z+.28*x*x-.17*y*y
+  ]);
+  const earColors=[];
+  for(let i=0;i<inset.attributes.position.count;i++){
+    const v=inset.attributes.position.getY(i),u=inset.attributes.position.getX(i);
+    const tint=new T.Color(0xffbaa8).lerp(new T.Color(0xea7d83),Math.min(.86,.8*(u*u+v*v)+.23*(1-v)));
+    earColors.push(tint.r,tint.g,tint.b);
+  }
+  inset.setAttribute('color',new T.Float32BufferAttribute(earColors,3));
+  const concha=oval(ear,new T.MeshLambertMaterial({vertexColors:true}),0,.907,.246,.308,1.118,.202,inset);
+  plush(concha,5000,.039,'ear');
+
+  const eye=joint(face,'Olho '+s,s*.677,-.01,skin(.677,-.01)+.044);
+  eye.rotation.y=s*.238;eye.rotation.z=s*.07;eyes.push(eye);
+  const socket=bend(new T.SphereGeometry(1,48,32),(x,y,z)=>[x*(1-.07*y),y*(1-.08*s*x),z]);
+  oval(eye,cocoa,0,.018,-.027,.424,.428,.19,socket);
+  oval(eye,vanilla,0,.001,.008,.406,.413,.193,socket);
+  const gaze=joint(eye,'Olhar '+s,-s*.048,.004,.167);gazes.push(gaze);
+  // Borda recuada na esclera, para que os olhos continuem redondos em três quartos.
+  const disc=mesh(gaze,lens,irisMat,0,0,.042);
+  disc.scale.set(.308,.347,1);
+  oval(gaze,pupilMat,0,.025,.026,.212,.245,.083);
+  oval(gaze,spark,-.088,.145,.096,.075,.083,.025);
+  oval(gaze,sky,.122,-.101,.086,.028);
+  oval(gaze,spark,.026,.203,.084,.023);
+  line(eye,cocoa,.022,[[s*.312,.245,.04],[s*.408,.267,.054],[s*.465,.33,.047]]);
+  line(eye,cocoa,.028,[[s*.357,.171,.061],[s*.446,.195,.049],[s*.51,.26,.027]]);
+  const lid=joint(face,'Pálpebra '+s,s*.677,-.04,skin(.677,-.04)+.093);
+  lids.push(lid);lid.rotation.y=s*.28;
+  line(lid,cocoa,.039,[[-.33,0,-.021],[-.155,.099,.01],[.086,.11,.012],[.335,-.012,-.022]]);
+  const brow=joint(face,'Sobrancelha '+s,s*.655,.557,skin(.655,.557)+.058);
+  brow.rotation.y=s*.35;brows.push(brow);
+  const arch=bend(new T.SphereGeometry(1,28,16),(x,y,z)=>[x,y*(1-.43*s*x)-1.47*x*x,z]);
+  oval(brow,cinnamon,0,.027,0,.224,.043,.042,arch);
+  for(const [x,y,r] of [[1.113,-.39,.02],[1.03,-.341,.022],[.966,-.417,.014]])oval(face,spark,s*x,y,skin(x,y)+.022,r);
 }
-const mouth=joint(face,'Sorriso',0,-.426,skin(0,-.426)+.055);
-oval(mouth,plum,0,-.123,-.045,.217,.181,.08).rotation.x=.32;
-oval(mouth,pink,0,-.206,-.004,.145,.068,.041).rotation.x=.39;
-for(const s of [-1,1])line(face,plum,.029,[[0,-.368,1.263],[s*.116,-.461,1.248],[s*.249,-.412,1.235]]);
-const nose=bend(new T.SphereGeometry(1,28,20),(x,y,z)=>[x*(1+.32*y),y,z]);
-oval(face,rose,0,-.302,1.245,.137,.098,.1,nose);
-oval(face,spark,-.039,-.264,1.335,.036,.015,.01);
+// Focinho independente da mandíbula, com volume de perfil e pequenas sardas.
+const snout=joint(face,'Focinho',0,-.337,skin(0,-.337)+.031);
+for(const s of [-1,1]){
+  const pad=oval(snout,vanilla,s*.172,-.068,-.036,.222,.146,.145);
+  pad.rotation.z=s*.16;
+  plush(pad,2700,.031);
+  for(const [x,y] of [[.212,-.05],[.282,-.073],[.174,-.111]]){
+    oval(snout,mat(0xc48777),s*x,y,.113-(x-.172)*.218,.0135);
+  }
+}
+const nose=bend(new T.SphereGeometry(1,32,22),(x,y,z)=>[x*(1+.36*y),y,z]);
+oval(snout,mat(0xea6f78,.092),0,.046,.112,.145,.094,.102,nose);
+oval(snout,spark,-.041,.078,.201,.037,.014,.008);
+line(snout,plum,.013,[[0,.011,.128],[0,-.043,.105],[0,-.127,.099]]);
+const tooth=bend(new T.SphereGeometry(1,20,16),(x,y,z)=>{
+  const round=t=>Math.sign(t)*Math.pow(Math.abs(t),.49);
+  return [round(x),round(y),round(z)];
+});
+const mouth=joint(face,'Sorriso',0,-.504,skin(0,-.504)+.109);
+const smileShape=bend(new T.SphereGeometry(1,40,24),(x,y,z)=>[
+  x*(1+.44*y),y+.394*x*x,z
+]);
+oval(mouth,plum,0,-.111,0,.277,.165,.078,smileShape);
+oval(mouth,mat(0xff7883),0,-.187,.044,.147,.063,.033);
+for(const s of [-1,1]){
+  oval(mouth,vanilla,s*.048,-.003,.079,.046,.059,.016,tooth);
+  line(snout,plum,.016,[[0,-.12,.111],[s*.135,-.181,.096],[s*.27,-.163,.048],[s*.346,-.109,-.02]]);
+}
 // Topete e laço com duas abas arredondadas e dobras internas.
 for(let j=0;j<3;j++){
   const tuft=oval(face,milk,-.34+j*.223,1.30+(j%2)*.07,.196,.159,.25,.168);
@@ -245,7 +329,28 @@ function stepPath(b,s){
   }
   return {x,h};
 }
-function pose(t,name,b,rest,quiet,expression,singing){
+// Para a fala interativa, acompanhe a energia da voz já sintetizada.
+// No filme use só a trilha vocal medida antes da mixagem, sem os instrumentos.
+let fonteAnterior,inicioFala=0;
+function abertura(t,name,singing){
+  if(name&&window.vozDaDanca){
+    const faixa=window.vozDaDanca[name];
+    const frame=Math.round(t*24);
+    return parseInt(faixa[frame]||'0',16)/15;
+  }
+  if(!singing)return 0;
+  if(!name&&source&&source.buffer&&ctx){
+    if(fonteAnterior!==source){fonteAnterior=source;inicioFala=ctx.currentTime}
+    const buffer=source.buffer,pcm=buffer.getChannelData(0);
+    const start=Math.max(0,Math.round((ctx.currentTime-inicioFala)*buffer.sampleRate));
+    const end=Math.min(pcm.length,start+Math.round(buffer.sampleRate*.048));
+    let level=0;
+    for(let i=start;i<end;i+=4)level+=pcm[i]*pcm[i];
+    return Math.min(1,Math.sqrt(level*4/Math.max(1,end-start))*8.25);
+  }
+  return .52+.42*cos(t*15);
+}
+function pose(t,name,b,rest,quiet,expression,singing,rainbowGesture){
   const dance=!!name&&!quiet;
   const slow=name==='balanco',steps=name==='passinhos',stop=name==='estatua';
   const bar=Math.floor(b/4);
@@ -267,16 +372,46 @@ function pose(t,name,b,rest,quiet,expression,singing){
   const shift=steps&&dance?(left.x+right.x)/2+.44+.09*wave:dance?(slow?.31*sway:.175*sway-.21*wave+still*(raised?.26:-.26)):0;
   const jump=dance&&stop&&!frozen?(1-still)*.118*Math.max(0,1-((b%1-.49)/.35)**2):0;
   hips.position.set(shift,.98+elev+jump,0);
-  body.rotation.set(rest?.07:.02,dance?.32*sway:.061*sway,rest?.033:dance?-.119*sway+.035*wave:.021*sway);
-  head.rotation.set(rest?.19:dance?.04*cos(b*pi):.016*sin(t*2),-.38*body.rotation.y,rest?.19:dance?.09*wave:.058*sin(t*1.52));
+  body.rotation.set(rest?.07:.02,dance?.38*sway:.078*sway,rest?.033:dance?-.119*sway+.035*wave:.021*sway);
+  head.rotation.set(rest?.19:dance?.04*cos(b*pi):.016*sin(t*2),-.24*body.rotation.y+.03*wave,rest?.19:dance?.09*wave:.058*sin(t*1.52));
   ground.position.x=shift;ground.material.opacity=.88-jump;
-  const blink=rest?.024:quiet?1:dance&&slow&&b>12&&b<14?.01:Math.max(.04,Math.min(1,Math.abs((t+.62)%4.7-4.4)*11));
-  mouth.scale.y=rest?.005:singing&&!quiet?.59+.41*cos(t*(dance?9:16)):dance||jubilant?.86:.46;
+  // O olhar antecipa a virada, seguido pelas sobrancelhas e orelhas.
+  const glance=quiet||rest?0:dance?sin(pi*(b+.25)/(slow?3:2)):sin(t*1.55+.52);
+  const curious=point&&!rest?1:0;
+  const breath=quiet?0:sin(2.18*t);
+  const twitch=quiet||rest?0:Math.pow(Math.max(0,cos(2.53*t)),7)*sin(19*t);
+  snout.position.y=-.337+.011*twitch+.005*breath;
+  snout.rotation.x=.031*twitch;
+  // Piscar irregular e expressões diferentes em cada parada da estátua.
+  const clock=dance?b*60/songs[name].bpm:t;
+  const blinkAt=(center,width)=>ease(Math.abs(clock%8.4-center)/width);
+  const blink=rest?.024:quiet?1:Math.min(blinkAt(2.17,.114),blinkAt(6.02,.122));
+  const delight=dance&&slow?ease((b-11.65)/.39)*ease((14.08-b)/.42):
+    dance&&stop&&freezeSide===1?still:0;
+  const voice=rest||quiet?0:abertura(clock,name,singing);
+  const speaking=singing||voice>.01;
+  mouth.scale.y=speaking?.27+.92*voice:(dance||jubilant?.94:.51);
+  mouth.rotation.z=.06*glance;
+  if(!singing)fonteAnterior=null;
   mouth.visible=!rest;
+  mouth.scale.x=rest?1:1+.13*delight+.045*breath-.22*(1-mouth.scale.y);
+  bow.rotation.z=-.32+.022*sin(t*2-.44);
   for(let i=0;i<2;i++){
     const {shoulder,elbow,hand,s}=arms[i];
-    eyes[i].scale.y=blink*1.09;lids[i].visible=blink<.28;eyes[i].visible=!lids[i].visible;
-    ears[i].rotation.set(.055+sin(t*(dance?pi:2)-.7)*(dance?.116:.043),0,-s*.32+(dance?.125:.042)*sin(t*(dance?pi:2)-.62));
+    const focus=(dance?.026*glance:point?.033:.012*glance);
+    const wink=dance&&stop&&freezeSide===2&&i===0?still:0;
+    const openness=Math.min(blink,1-delight,1-wink);
+    const browLift=(jubilant?.052:0)+s*curious*.039+(.024*s*glance+.018*breath);
+    const surprise=1+.06*curious-.037*s*glance-.072*(jubilant?1:0);
+    gazes[i].position.set(-s*.045+focus,.045+.009*breath+.012*glance,.169);
+    brows[i].position.y=.598+browLift;
+    brows[i].rotation.z=.075*s+.235*curious-.1*glance+.05*breath;
+    lids[i].scale.y=rest?-1:1;
+    eyes[i].scale.y=openness*surprise;lids[i].visible=openness<.28;eyes[i].visible=!lids[i].visible;
+    const lag=t*(dance?pi:2)-.72-s*.37;
+    const tilt=rest?.615:curious?.214+s*.108:.29+.1*delight+.097*wink;
+    ears[i].rotation.set(.08+sin(lag)*(dance?.169:.055)+.123*curious*s,
+      s*.092+.11*glance,-s*tilt+(dance?.146:.052)*sin(lag)+.087*glance);
     let arm=-.865,bend=-.28;
     if(dance){
       arm=slow?.01+.40*sway*s:steps?-.085+.34*wave*s:.02+.36*s*wave;
@@ -286,7 +421,9 @@ function pose(t,name,b,rest,quiet,expression,singing){
       arm+=((raised?.43:s*(freezeSide===0?.32:-.31))-arm)*still;
       bend+=(.47-bend)*still;
     }else if(!rest){
-      if(jubilant){arm=.33;bend=.72}
+      if(!quiet&&rainbowGesture==='shine'){arm=.91+.18*sin(t*3.6);bend=.35}
+      else if(!quiet&&rainbowGesture==='look'&&s===1){arm=.58;bend=1.6}
+      else if(jubilant){arm=.33;bend=.72}
       else if(s===1){arm=point?-.01:expression==='count'?.11:-.12;bend=point?.04:1.12+.34*wave}
     }
     shoulder.rotation.set(0,-s*(arm>0?.026:.2),s*arm,'ZYX');
@@ -327,14 +464,15 @@ function paint(now){
   if(dancing&&player.classList.contains('exibir'))return;
   const song=dancing?track:'',b=dancing?player.currentTime*songs[song].bpm/60:0;
   const frozen=song==='estatua'&&Math.floor(b/4)%4===3;
-  const key=world.className+song+(frozen?Math.floor(b/4):'');
+  const rainbowGesture=world.dataset.rainbowGesture||'';
+  const key=world.className+song+rainbowGesture+(frozen?Math.floor(b/4):'');
   if(!dirty&&prev===key&&(reduced.matches||frozen&&frozenPose||dancing&&player.paused&&previousBeat===b))return;
   if(!dirty&&prev===key&&!dancing&&now-last<48&&!world.classList.contains('talk'))return;
   last=now;previousBeat=b;prev=key;frozenPose=frozen;dirty=false;
   const state=world.classList;
   pose(reduced.matches?0:now/1000,song,b,state.contains('sleep'),reduced.matches,
     state.contains('win')?'win':state.contains('count')?'count':state.contains('point')?'point':'',
-    state.contains('talk')||state.contains('guide'));
+    state.contains('talk')||state.contains('guide'),rainbowGesture);
   render.render(scene,cam);
 }
 canvas.addEventListener('webglcontextlost',()=>{running=false;fallback()});

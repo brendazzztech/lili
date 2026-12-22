@@ -38,6 +38,9 @@ const capture=process.env.LILI_SHOTS;
     await tv.fill('#pin',link.pathname.slice(1));
     await tv.press('#pin','Enter');
     await tv.waitForSelector('#tvOK');
+    if(process.env.LILI_3D){
+      const stage=new URL(tv.url());stage.searchParams.set('visual','3d');await tv.goto(stage.href);
+    }
     await tv.evaluate(()=>document.fonts.ready);
     await shot('start');
     if(process.env.LILI_3D)await tv.waitForSelector('#friend.modelada #palco3d');

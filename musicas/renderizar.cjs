@@ -5,20 +5,24 @@ const {spawnSync}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const dest=path.resolve(__dirname,'../dancas');
 const fps=24;
+const labios=require('./labios.json');
 async function renderizar(browser,url,name){
   const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'no-preference'});
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lili-filme-'));
   try{
     // Amostragem em tempo de música. O desempenho da GPU não afeta a cadência do vídeo.
-    await page.addInitScript(()=>{
+    await page.addInitScript(falas=>{
+      window.vozDaDanca=falas;
       const raf=window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame=callback=>{
         if(callback.name==='paint'){window.desenharLili=callback;return 0}
         if(callback.name==='animateDance')return 0;
         return raf(callback);
       };
-    });
-    await page.goto(url);
+    },labios);
+    const stage = new URL(url);
+    stage.searchParams.set('visual','3d');
+    await page.goto(stage.href);
     await page.waitForSelector('#friend.modelada');
     await page.addStyleTag({content:'*{transition:none!important}'});
     const duration=await page.evaluate(async name=>{
