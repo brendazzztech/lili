@@ -1,12 +1,48 @@
 # Lili na TV com controle pelo celular
 
+## Como o projeto começou
+
+[Seguro] A Lili nasceu como um protótipo local de uma coelha professora. A ideia inicial era testar uma troca simples com a criança. Ela mostrava uma cor, uma forma ou um pequeno grupo de objetos, o adulto confirmava o que apareceu e a Lili respondia com uma fala curta. A primeira versão usava os modos **Mostra pra mim** e **Conta comigo**, com a opção de experimentar cartões diante da câmera no Mac.
+
+[Seguro] Esse formato evoluiu para as **Missões da Lili**, brincadeiras curtas em português brasileiro com a personagem em 2D na TV e o adulto no controle do ritmo pelo celular. Hoje a criança pode procurar cores em **O arco-íris que perdeu as cores**, imitar gestos em **A festa das estátuas** e contar objetos reais em **O piquenique dos três**. As três missões funcionam por botões, sem câmera ou microfone, com músicas e pistas repetíveis.
+
+## Possibilidades do projeto
+
+| Formato | Como poderia funcionar |
+|---|---|
+| **Temporadas de missões** | [Suposição] Coleções de brincadeiras curtas que a família possa repetir com objetos e respostas diferentes. |
+| **Lili em Movimento** | [Suposição] Jogo cooperativo de palmas, estátuas, imitação e ritmos, com opções para brincar em pé ou sentado. |
+| **A Mala da Lili** | [Suposição] Cartões e roteiros para famílias e educadores conduzirem as atividades fora da tela. |
+| **Histórias para Brincar** | [Suposição] Aventuras em áudio que convidam a desenhar, imitar sons ou inventar o que acontece em seguida. Temas como gratidão podem formar uma coleção própria. |
+| **Aventura por fases** | [Suposição] Jogo para crianças maiores, com personagens e caminhos que mudam conforme elas fazem escolhas e resolvem desafios. |
+
+[Suposição] Uma temporada avulsa é uma forma de testar uma oferta paga. Uma assinatura faria sentido após observar que as famílias voltam por conta própria e que o projeto consegue produzir novos episódios com regularidade. [Análise de formatos e viabilidade](Analise-comercial-Lili.md)
+
+## Próximos escopos propostos
+
+1. **[Provável] Facilidade de uso em casa.** Testar o QR Code, o som, as letras e a reconexão em TVs e celulares reais. Observar se o adulto consegue abrir a missão e brincar junto sem se ocupar demais com o controle.
+2. **[Suposição] Quarta missão · A trilha das formas.** Procurar círculos, quadrados e triângulos pela sala e montar um caminho com objetos ou cartões.
+3. **[Suposição] Quinta missão · A orquestra da sala.** Imitar uma sequência curta de palmas e depois deixar a criança inventar um ritmo para o adulto acompanhar.
+4. **[Suposição] Primeira temporada e teste com famílias.** Experimentar as cinco missões, observar quais são pedidas de novo e testar um kit de atividades para continuar fora da tela.
+5. **[Suposição] Protótipo de aventura para crianças maiores.** Experimentar uma fase com dois caminhos possíveis, um personagem para ajudar e um desafio que muda com a escolha. Usar esse piloto para decidir se vale expandir para várias fases.
+
+## Como abrir na TV
+
 [Seguro] O endereço do Mac começa por 127.0.0.1 e só abre no próprio Mac. Na TV, use o endereço da rede que termina em seis dígitos.
 
 1. [Seguro] Coloque o Mac, a TV e o celular no mesmo Wi-Fi particular. Abra `Abrir Lili na TV.command` no Mac e deixe o Terminal aberto e o Mac acordado. Se a sala estiver rodando, consulte [o endereço atual da TV no Mac](http://127.0.0.1:8734/#tv).
 2. [Seguro] Digite o endereço completo na barra do navegador da TV, incluindo http e a porta 8734. Se aparecer **Código da sala**, digite os seis dígitos finais. Ao reiniciar o servidor, consulte o novo código. Só uma tela por sala pode comandar a brincadeira.
-3. [Seguro] Aperte **OK · Conectar celular** na TV para liberar o som e mostrar o QR Code. Leia com a câmera do POCO e abra no Chrome. O código é de uso único e se renova em três minutos. Depois do pareamento, use o celular para controlar a Lili. No modo TV a câmera fica desativada.
-4. [Seguro] Teste **Maçã**, **Conta comigo** e **Dança da estátua**. Se faltar som, confira o volume da TV e do controle. Para reconectar outro aparelho, use OK na TV e **Trocar celular**. [Provável] Para o primeiro ensaio, teste sozinho antes de chamar as crianças.
+3. [Seguro] Aperte **OK · Conectar celular** na TV para liberar o som e mostrar o QR Code. Leia com a câmera do celular e abra o link no navegador. O código é de uso único e se renova em três minutos. Depois do pareamento, use o celular para controlar a Lili. No modo TV a câmera fica desativada.
+4. [Seguro] No celular, escolha uma atividade em **Missões da Lili**. Se faltar som, confira o volume da TV e o ajuste **Volume** no controle da Lili. Para reconectar outro aparelho, use OK na TV e **Trocar celular**. [Provável] Para o primeiro ensaio, teste sozinho antes de chamar as crianças.
 5. [Seguro] **Encerrar** termina a brincadeira e mantém o pareamento. **Desconectar celular** desfaz o vínculo. Para desligar o servidor, use `Fechar Lili.command` ou Control+C no Terminal da sala. A sala fecha após duas horas sem comandos.
+
+## Dicas para aproveitar melhor
+
+- **[Provável] Brinque junto na primeira volta.** Faça o gesto com a Lili e deixe a criança observar. Na volta seguinte, dê espaço para ela cantar ou imitar no ritmo dela. Use **Mais tempo**, **Cantar de novo** ou **Pausar** conforme a missão.
+- **[Provável] Comece com uma pista de cada vez.** No arco-íris, deixe a criança escolher o que mostrar. No piquenique, ponham três objetos distintos ao alcance e apontem para um de cada vez no ritmo do número da TV. Na festa, imitem o giro só com as mãos se preferirem brincar no lugar.
+- **[Provável] Deixe o celular com o adulto.** Na primeira rodada, use os botões da missão e mantenha o olhar na criança. Termine quando ela quiser parar e aproveite o convite final para desenhar, contar ou mostrar uma pose longe da tela.
+- **[Seguro] Se mudou de Wi-Fi ou o IP do Mac mudou**, feche a sala com `Fechar Lili.command`, abra de novo e consulte o endereço atual. Abra esse endereço na TV e leia o novo QR. Mac, TV e celular precisam estar na mesma rede local. Use uma rede de confiança.
+- **[Seguro] Se o navegador da TV for incompatível**, abra a Lili no Mac e ligue a TV por HDMI. Feche o aviso de endereço e use **Conectar celular** na janela da Lili para manter o controle pelo telefone.
 
 ## Missões da Lili na TV
 
